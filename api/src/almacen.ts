@@ -37,7 +37,7 @@ export class Almacen {
     if (!existsSync(ruta)) writeFileSync(ruta, contenido);
   }
 
-  leerEvidencia(sha256: string): Uint8Array | null {
+  leerEvidencia(sha256: string): Uint8Array<ArrayBuffer> | null {
     const ruta = this.rutaEvidencia(sha256);
     return existsSync(ruta) ? new Uint8Array(readFileSync(ruta)) : null;
   }
