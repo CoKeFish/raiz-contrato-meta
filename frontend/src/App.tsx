@@ -4,7 +4,7 @@ function App() {
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between border-b border-stone-300 pb-5">
         <a href="#inicio" className="flex items-center gap-3 font-semibold">
           <img
-            src="/semillero.jpg"
+            src="/semillero.png"
             alt=""
             aria-hidden="true"
             className="size-11 rounded-lg object-contain"
@@ -43,7 +43,7 @@ function App() {
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-stone-300 pt-5 text-sm">
         <a href="#inicio" className="flex items-center gap-3 font-semibold">
           <img
-            src="/semillero.jpg"
+            src="/semillero.png"
             alt=""
             aria-hidden="true"
             className="size-9 rounded-lg object-contain"
