@@ -20,11 +20,14 @@ export class EscrowTrustless implements Escrow {
   private readonly url: string;
   private readonly llave: string;
   private readonly cuentas: Cuentas;
+  private readonly saldo: (publica: string) => Promise<number>;
 
-  constructor(url: string, llave: string, cuentas: Cuentas) {
+  /** `saldo` consulta el USDC de una cuenta; se puede reemplazar para probar sin red. */
+  constructor(url: string, llave: string, cuentas: Cuentas, saldo: (publica: string) => Promise<number> = saldoUsdc) {
     this.url = url;
     this.llave = llave;
     this.cuentas = cuentas;
+    this.saldo = saldo;
   }
 
   private async pedir(metodo: "GET" | "POST", ruta: string, cuerpo?: unknown): Promise<unknown> {
@@ -99,7 +102,7 @@ export class EscrowTrustless implements Escrow {
 
   async depositar(id: string, monto: number) {
     const puente = this.cuentas.plataforma;
-    const saldo = await saldoUsdc(puente.publicKey());
+    const saldo = await this.saldo(puente.publicKey());
     if (saldo < monto) {
       throw new Rechazo(503, "La cuenta puente no tiene USDC de prueba suficiente para este aporte", {
         puente: puente.publicKey(), saldoPuente: saldo,
@@ -129,7 +132,7 @@ export class EscrowTrustless implements Escrow {
       txAprobacion = (await this.ejecutar("/escrow/multi-release/approve-milestone",
         { contractId: id, milestoneIndex, approver: verificador.publicKey() }, verificador)).hash;
     }
-    const antes = await saldoUsdc(fundacion.publicKey());
+    const antes = await this.saldo(fundacion.publicKey());
     let txLiberacion: string | null = null;
     if (!actual?.liberado) {
       txLiberacion = (await this.ejecutar("/escrow/multi-release/release-milestone-funds",
@@ -138,7 +141,7 @@ export class EscrowTrustless implements Escrow {
     // Lo recibido se mide en la cuenta de la fundación: el escrow descuenta su comisión al liberar.
     let recibido: number | null = null;
     for (let i = 0; i < 8 && txLiberacion && recibido === null; i++) {
-      const ahora = await saldoUsdc(fundacion.publicKey());
+      const ahora = await this.saldo(fundacion.publicKey());
       if (ahora > antes) recibido = Math.round((ahora - antes) * 1e7) / 1e7;
       else await pausa(1500);
     }
@@ -166,8 +169,9 @@ export class EscrowTrustless implements Escrow {
       plataforma: plataforma.publicKey(),
       fundacion: fundacion.publicKey(),
       verificador: verificador.publicKey(),
-      saldoPuente: await saldoUsdc(plataforma.publicKey()),
-      comision: 0,
+      saldoPuente: await this.saldo(plataforma.publicKey()),
+      // Medida en testnet: de 12,5 USDC liberados llegaron 12,4625 a la fundación.
+      comision: 0.003,
     };
   }
 }
