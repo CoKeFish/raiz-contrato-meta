@@ -31,6 +31,11 @@ muestra su dirección y su saldo; se recarga en <https://faucet.circle.com> elig
 Como ese USDC es escaso, `npm run reciclar` lo devuelve de la fundación de prueba a la cuenta puente
 entre un ensayo y otro.
 
+El **recibo por correo** es opcional. Con una llave de Resend en `RESEND_API_KEY` el servicio envía
+el recibo al correo que dé el donante; sin llave corre igual y solo deja de enviarlo.
+`CORREO_REMITENTE` es quién firma el correo y su dominio debe estar verificado en Resend. El
+remitente por defecto es el de pruebas de Resend, que solo entrega a la cuenta dueña de la llave.
+
 ## Qué es real y qué es simulado
 
 | Parte | En modo testnet | En modo simulado |
@@ -38,10 +43,12 @@ entre un ensayo y otro.
 | Escrow de la campaña, depósitos, evidencia, aprobación y liberación | Transacciones reales en Stellar testnet | Solo en el libro del servicio |
 | Pago en pesos (PSE, Nequi, tarjeta, efectivo) | Simulado: no hay rampa ni banco | Simulado |
 | Tasa de cambio | De demostración, `COP_POR_USD` | De demostración |
+| Recibo por correo | Real si hay `RESEND_API_KEY`; si no, no se envía | Igual: depende de la llave, no del escrow |
 | Firmas de la fundación y del verificador | Las hace el servicio con cuentas de prueba | No hay firmas |
 | Control de acceso | Encabezado `x-rol`, o claves si se configuran | Igual |
 
-`GET /estado` dice en qué modo corre el servicio. Cada campaña guarda el modo con que se creó.
+`GET /estado` dice en qué modo corre el servicio y, en `correo`, si los recibos salen por `resend` o
+no salen (`simulado`). Cada campaña guarda el modo con que se creó.
 
 ## Cómo avanza un hito
 
@@ -66,7 +73,7 @@ Los montos van en USDC con máximo dos decimales. Los hitos se numeran desde 0.
 | `POST /campanas` | Fundación | Crea la campaña y su escrow con hitos y montos |
 | `GET /campanas/:id` | Público | Detalle: hitos, evidencias, liberaciones y libro de aportes |
 | `GET /campanas/:id/cadena` | Público | Compara el libro del servicio con el escrow en la red |
-| `POST /campanas/:id/aportes` | Donante | Cobra con la rampa simulada y deposita en el escrow |
+| `POST /campanas/:id/aportes` | Donante | Cobra con la rampa simulada, deposita en el escrow y, si se da un correo, envía el recibo |
 | `POST /aportes/verificar` | Donante | Comprueba un aporte con el código del recibo |
 | `GET /aportes/:compromiso` | Público | Lo mismo, con el identificador público del aporte |
 | `POST /campanas/:id/hitos/:n/evidencias` | Fundación | Sube un archivo de evidencia del hito |
@@ -143,11 +150,36 @@ Se puede enviar `montoCop` (pesos enteros) o `monto` (USDC). `medio` es `pse`, `
   "codigo": "PSE-95964930-FQ64U9GDAP",
   "aviso": "Guarda este código: es la única forma de comprobar tu aporte y no se puede recuperar.",
   "pago": { "referencia": "PSE-95964930", "medio": "pse", "montoCop": 30000, "simulado": true },
-  "aporte": { "compromiso": "9f2c...e1", "monto": 7.5, "reparto": [{ "hito": 0, "monto": 7.5 }] }
+  "aporte": { "compromiso": "9f2c...e1", "monto": 7.5, "reparto": [{ "hito": 0, "monto": 7.5 }] },
+  "correo": { "enviado": false, "motivo": "No se pidió recibo por correo" }
 }
 ```
 
 Si el aporte supera lo que le falta a la campaña responde `409` con `faltante`, en USDC.
+
+### Recibo por correo
+
+El formulario de aporte puede pedir un correo y enviarlo en el campo `correo`:
+
+```bash
+curl -X POST http://localhost:4010/campanas/c-c726cd82/aportes \
+  -H "Content-Type: application/json" \
+  -d '{ "montoCop": 30000, "medio": "pse", "correo": "donante@ejemplo.com" }'
+```
+
+El donante recibe ahí el mismo recibo: campaña, monto, a qué hito va, el código y el enlace a la
+transacción. La respuesta dice qué pasó con el envío:
+
+| `correo` en la respuesta | Qué significa |
+|---|---|
+| `{ "enviado": true, "id": "..." }` | Resend aceptó el correo; `id` es su identificador del envío |
+| `{ "enviado": false, "motivo": "..." }` | No se pidió correo, no hay llave, o Resend falló |
+
+- El campo es opcional: sin `correo` el aporte entra igual y el código solo sale en la respuesta.
+- Un correo mal escrito responde `400` antes de cobrar: no queda aporte ni depósito.
+- Si el correo falla, el aporte **no** se revierte: ya quedó en el escrow y el código va en la respuesta.
+- La dirección se usa para ese envío y no se guarda: no va al libro, ni al disco, ni a la cadena.
+  Sí pasa por Resend, que es quien entrega el correo.
 
 ### Libro público con privacidad
 
