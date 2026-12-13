@@ -16,6 +16,8 @@ export interface Config {
   claveVerificador: string;
   /** Dirección pública del servicio, para armar los enlaces a los archivos de evidencia. */
   urlPublica: string;
+  /** Dirección pública de la página web: a donde llevan los enlaces de compartir. */
+  urlWeb: string;
   /** Llave de Resend. Vacía = no se envía ningún correo. */
   resendLlave: string;
   /** Quién firma los recibos. Su dominio debe estar verificado en Resend. */
@@ -42,6 +44,7 @@ export function leerConfig(env: NodeJS.ProcessEnv = process.env): Config {
     claveFundacion: env.CLAVE_FUNDACION || "",
     claveVerificador: env.CLAVE_VERIFICADOR || "",
     urlPublica: (env.URL_PUBLICA || `http://localhost:${puerto}`).replace(/\/+$/, ""),
+    urlWeb: (env.URL_WEB || "http://localhost:5173").replace(/\/+$/, ""),
     resendLlave: env.RESEND_API_KEY || "",
     // Remitente de pruebas de Resend: solo entrega a la cuenta dueña de la llave.
     correoRemitente: env.CORREO_REMITENTE || "Semillero de metas <onboarding@resend.dev>",

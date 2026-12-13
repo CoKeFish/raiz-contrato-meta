@@ -4,6 +4,8 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { cors } from "hono/cors";
 import type { Almacen } from "./almacen.ts";
+import { MOMENTOS, armarCompartir, validarUrl } from "./compartir.ts";
+import type { Momento } from "./compartir.ts";
 import type { Config } from "./config.ts";
 import { CorreoSimulado, validarCorreo } from "./correo.ts";
 import type { Correo } from "./correo.ts";
@@ -170,6 +172,32 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
   });
 
   app.get("/campanas/:id", (c) => c.json(detalle(buscar(c.req.param("id")))));
+
+  // Mensaje y enlaces listos para los botones de compartir. `momento`: campana (por defecto),
+  // aporte (justo después de donar) o hito (una meta ya liberada, con `hito=N`).
+  app.get("/campanas/:id/compartir", (c) => {
+    const campana = buscar(c.req.param("id"));
+    const momento = (c.req.query("momento") || "campana") as Momento;
+    if (!MOMENTOS.includes(momento)) throw new Rechazo(400, `momento: uno de ${MOMENTOS.join(", ")}`);
+    const dada = c.req.query("url");
+    const url = dada ? validarUrl(dada) : `${config.urlWeb}/?campana=${campana.id}#campanas`;
+    let hito: { titulo: string; monto: number } | undefined;
+    let prueba: string | null = null;
+    if (momento === "hito") {
+      const n = c.req.query("hito");
+      if (n === undefined) throw new Rechazo(400, "hito: falta el número de la meta que se liberó");
+      const h = hitoDe(campana, n);
+      if (!h.liberacion) throw new Rechazo(409, "Ese hito todavía no se ha liberado");
+      hito = { titulo: h.titulo, monto: h.monto };
+      prueba = enlaceTx(h.liberacion.txLiberacion);
+    }
+    const r = resumen(campana, base);
+    return c.json({
+      ...armarCompartir({ momento, campana: campana.titulo, meta: r.meta, recaudado: r.recaudado, hito, url }),
+      // Enlace a la transacción de la liberación en Stellar; solo existe para un hito en testnet.
+      prueba,
+    });
+  });
 
   // Compara el libro del servicio con lo que dice el escrow en la red.
   app.get("/campanas/:id/cadena", async (c) => {
