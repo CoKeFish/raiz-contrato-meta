@@ -307,9 +307,19 @@ function App() {
               </p>
             </div>
             <div className="hero-actions">
-              <a className="donate-button" href="#campanas">
-                Donar ahora <span aria-hidden="true">↗</span>
-              </a>
+              <div className="hero-buttons">
+                <a className="donate-button" href="#campanas">
+                  Donar ahora <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  className="public-ledger-button"
+                  href="http://localhost:4010/campanas"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Explorar libro público
+                </a>
+              </div>
               <p>Tu aporte impulsa una meta concreta.</p>
             </div>
           </div>
