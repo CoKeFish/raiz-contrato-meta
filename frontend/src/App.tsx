@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
-type Screen = 'home' | 'login' | 'dashboard'
+type Screen = 'home' | 'login' | 'dashboard' | 'public-ledger'
 
 function LoginScreen({
   onBack,
@@ -76,11 +76,47 @@ type CampaignSummary = {
   hitosLiberados: number
 }
 
+type LedgerCampaign = {
+  id: string
+  titulo: string
+  copPorUsd: number
+  hitos: Array<{
+    n: number
+    titulo: string
+    evidencias: Array<{ sha256: string; url: string; nombre: string }>
+    liberacion: { monto: number; recibido: number | null; fecha: string } | null
+  }>
+  aportes: Array<{
+    compromiso: string
+    montoCop: number
+    medio: string
+    fecha: string
+    reparto: Array<{ hito: number; monto: number }>
+  }>
+}
+
+type ReceiptVerification = {
+  aporte: LedgerCampaign['aportes'][number]
+  campana: { id: string; titulo: string }
+  destino: Array<{ hito: number; titulo: string; estado: string; monto: number }>
+}
+
 const formatoUsdc = (monto: number) =>
   `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 }).format(monto)} USDC`
 
 const formatoUsd = (monto: number) =>
   `USD ${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 }).format(monto)}`
+
+const formatoCop = (monto: number) =>
+  `$ ${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(monto)}`
+
+const formatoFecha = (fecha: string) =>
+  new Intl.DateTimeFormat('es-CO', {
+    day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit',
+  }).format(new Date(fecha))
+
+const nombreEstado = (estado: string) =>
+  estado.replaceAll('_', ' ').replace(/^\w/, (letra) => letra.toUpperCase())
 
 function Dashboard({ onExit }: { onExit: () => void }) {
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([])
@@ -258,6 +294,227 @@ function Dashboard({ onExit }: { onExit: () => void }) {
   )
 }
 
+function PublicLedgerScreen({ onBack }: { onBack: () => void }) {
+  const [campaigns, setCampaigns] = useState<LedgerCampaign[]>([])
+  const [loadingLedger, setLoadingLedger] = useState(true)
+  const [ledgerError, setLedgerError] = useState<string | null>(null)
+  const [receiptCode, setReceiptCode] = useState('')
+  const [checkingReceipt, setCheckingReceipt] = useState(false)
+  const [receiptError, setReceiptError] = useState<string | null>(null)
+  const [verification, setVerification] = useState<ReceiptVerification | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadLedger() {
+      setLoadingLedger(true)
+      setLedgerError(null)
+
+      try {
+        const response = await fetch('http://localhost:4010/campanas', {
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error('No se pudo cargar el libro público.')
+        const summaries = (await response.json()) as Array<Pick<CampaignSummary, 'id'>>
+        const details = await Promise.all(summaries.map(async ({ id }) => {
+          const detailResponse = await fetch(`http://localhost:4010/campanas/${id}`, {
+            signal: controller.signal,
+          })
+          if (!detailResponse.ok) throw new Error('No se pudieron cargar las entradas del libro.')
+          return await detailResponse.json() as LedgerCampaign
+        }))
+        setCampaigns(details)
+      } catch (loadError) {
+        if (!controller.signal.aborted) {
+          setLedgerError(loadError instanceof Error ? loadError.message : 'Error de conexión.')
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoadingLedger(false)
+      }
+    }
+
+    void loadLedger()
+    return () => controller.abort()
+  }, [])
+
+  async function handleReceiptSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setCheckingReceipt(true)
+    setReceiptError(null)
+    setVerification(null)
+
+    try {
+      const response = await fetch('http://localhost:4010/aportes/verificar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo: receiptCode.trim() }),
+      })
+      const data = await response.json() as ReceiptVerification & { error?: string }
+      if (!response.ok) throw new Error(data.error ?? 'No encontramos ese aporte.')
+      setVerification(data)
+    } catch (searchError) {
+      setReceiptError(searchError instanceof Error ? searchError.message : 'Error de conexión.')
+    } finally {
+      setCheckingReceipt(false)
+    }
+  }
+
+  const entries = campaigns.flatMap((campaign) => campaign.aportes.map((aporte) => ({
+    ...aporte,
+    campana: campaign.titulo,
+    hitos: aporte.reparto.map((tramo) => campaign.hitos[tramo.hito]?.titulo ?? `Hito ${tramo.hito + 1}`),
+  }))).sort((a, b) => b.fecha.localeCompare(a.fecha))
+
+  const exits = campaigns.flatMap((campaign) => campaign.hitos.flatMap((hito) =>
+    hito.liberacion ? [{
+      campana: campaign.titulo,
+      titulo: hito.titulo,
+      fecha: hito.liberacion.fecha,
+      montoCop: (hito.liberacion.recibido ?? hito.liberacion.monto) * campaign.copPorUsd,
+      evidencias: hito.evidencias,
+    }] : [],
+  )).sort((a, b) => b.fecha.localeCompare(a.fecha))
+
+  return (
+    <main className="public-ledger-page">
+      <header className="public-ledger-header">
+        <a className="public-ledger-brand" href="#inicio" onClick={(event) => {
+          event.preventDefault()
+          onBack()
+        }}>
+          <img src="/semillero.png" alt="" aria-hidden="true" />
+          <span>Semillero de metas</span>
+        </a>
+        <button className="public-ledger-back" type="button" onClick={onBack}>
+          <span aria-hidden="true">←</span> Volver
+        </button>
+      </header>
+
+      <div className="public-ledger-content">
+        <div className="public-ledger-title">
+          <div>
+            <p className="dashboard-kicker">Transparencia abierta</p>
+            <h1>Libro público</h1>
+          </div>
+          <span className="anonymous-badge">Anónimo</span>
+        </div>
+
+        <section className="verify-panel" aria-labelledby="verify-title">
+          <div className="verify-panel-heading">
+            <div>
+              <p className="dashboard-kicker">Seguimiento de aportes</p>
+              <h2 id="verify-title">Verificar aporte</h2>
+            </div>
+          </div>
+          <form className="verify-form" onSubmit={handleReceiptSearch}>
+            <label htmlFor="receipt-code">Código del recibo</label>
+            <div className="verify-input-row">
+              <input
+                id="receipt-code"
+                value={receiptCode}
+                onChange={(event) => setReceiptCode(event.target.value)}
+                placeholder="Ej. NEQUI-48213377-K7Q2M9XWAB"
+                autoComplete="off"
+                required
+              />
+              <button type="submit" disabled={checkingReceipt}>
+                {checkingReceipt ? 'Buscando…' : 'Buscar'}
+              </button>
+            </div>
+          </form>
+
+          {receiptError && <p className="receipt-error" role="alert">{receiptError}</p>}
+
+          {verification && (
+            <div className="receipt-result" role="status">
+              <div className="receipt-pills">
+                <span className="receipt-found">Encontrado</span>
+                <span>{formatoCop(verification.aporte.montoCop)}</span>
+                <span>{verification.aporte.medio}</span>
+                {verification.destino.map((destino) => (
+                  <span key={destino.hito}>Hito {destino.hito + 1} · {nombreEstado(destino.estado)}</span>
+                ))}
+              </div>
+              <p className="receipt-campaign">{verification.campana.titulo}</p>
+              <div className="receipt-links">
+                <a href="#entradas">Libro <span aria-hidden="true">↘</span></a>
+                <a href="#salidas">Evidencia <span aria-hidden="true">↘</span></a>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="ledger-section" id="entradas" aria-labelledby="entries-title">
+          <div className="ledger-section-heading">
+            <h2 id="entries-title">Entradas</h2>
+            <span>{entries.length} aportes</span>
+          </div>
+          {loadingLedger ? (
+            <div className="ledger-empty" role="status">Cargando entradas…</div>
+          ) : ledgerError ? (
+            <div className="ledger-empty" role="alert">{ledgerError}</div>
+          ) : entries.length === 0 ? (
+            <div className="ledger-empty">Todavía no hay aportes registrados.</div>
+          ) : (
+            <div className="ledger-table-wrap">
+              <table className="ledger-table">
+                <thead><tr><th>Aporte</th><th>Medio</th><th>Fecha</th><th>Hito</th><th>Monto</th></tr></thead>
+                <tbody>
+                  {entries.map((entry) => (
+                    <tr key={entry.compromiso}>
+                      <td><span className="ledger-code">{entry.compromiso.slice(0, 4)}…{entry.compromiso.slice(-2)}</span><small>{entry.campana}</small></td>
+                      <td>{entry.medio}</td>
+                      <td>{formatoFecha(entry.fecha)}</td>
+                      <td>{entry.hitos.map((hito, index) => <span className="ledger-subvalue" key={`${hito}-${index}`}>{hito}</span>)}</td>
+                      <td className="ledger-amount">{formatoCop(entry.montoCop)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section className="ledger-section" id="salidas" aria-labelledby="exits-title">
+          <div className="ledger-section-heading">
+            <h2 id="exits-title">Salidas</h2>
+            <span>{exits.length} liberaciones</span>
+          </div>
+          {loadingLedger ? (
+            <div className="ledger-empty" role="status">Cargando liberaciones…</div>
+          ) : ledgerError ? (
+            <div className="ledger-empty" role="alert">{ledgerError}</div>
+          ) : exits.length === 0 ? (
+            <div className="ledger-empty">Todavía no hay fondos liberados.</div>
+          ) : (
+            <div className="ledger-table-wrap">
+              <table className="ledger-table">
+                <thead><tr><th>Pago a la fundación</th><th>Evidencia</th><th>Fecha</th><th>Monto recibido</th></tr></thead>
+                <tbody>
+                  {exits.map((exit, index) => (
+                    <tr key={`${exit.campana}-${exit.titulo}-${exit.fecha}-${index}`}>
+                      <td><span className="ledger-code">{exit.titulo}</span><small>{exit.campana}</small></td>
+                      <td>
+                        {exit.evidencias.length ? exit.evidencias.map((evidencia) => (
+                          <a className="evidence-link" href={evidencia.url} target="_blank" rel="noreferrer" key={evidencia.sha256}>
+                            {evidencia.sha256.slice(0, 4)}…{evidencia.sha256.slice(-4)}
+                          </a>
+                        )) : <span className="ledger-subvalue">Sin evidencia enlazada</span>}
+                      </td>
+                      <td>{formatoFecha(exit.fecha)}</td>
+                      <td className="ledger-amount">{formatoCop(exit.montoCop)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  )
+}
+
 function App() {
   const [screen, setScreen] = useState<Screen>('home')
 
@@ -272,6 +529,10 @@ function App() {
 
   if (screen === 'dashboard') {
     return <Dashboard onExit={() => setScreen('home')} />
+  }
+
+  if (screen === 'public-ledger') {
+    return <PublicLedgerScreen onBack={() => setScreen('home')} />
   }
 
   return (
@@ -337,9 +598,11 @@ function App() {
                 </a>
                 <a
                   className="public-ledger-button"
-                  href="http://localhost:4010/campanas"
-                  target="_blank"
-                  rel="noreferrer"
+                  href="#libro-publico"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    setScreen('public-ledger')
+                  }}
                 >
                   Explorar libro público
                 </a>

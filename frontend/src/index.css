@@ -805,6 +805,383 @@ a {
 	}
 }
 
+.public-ledger-page {
+	min-height: 100vh;
+	background: #f5f6f2;
+	color: var(--ink);
+}
+
+.public-ledger-header {
+	min-height: 72px;
+	padding: 10px clamp(18px, 5vw, 72px);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	border-radius: 0 0 36px 36px;
+	border-bottom: 1px solid #e3e7e2;
+	background: #fff;
+}
+
+.public-ledger-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	color: var(--ink);
+	font-family: 'Fraunces', Georgia, serif;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.public-ledger-brand img {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.public-ledger-back {
+	min-height: 38px;
+	padding: 0 12px;
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	border: 1px solid #dfe5df;
+	border-radius: 6px;
+	background: #fff;
+	color: var(--ink);
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.public-ledger-back:hover {
+	background: #f5f7f3;
+}
+
+.public-ledger-content {
+	width: min(1080px, calc(100% - 40px));
+	margin: 0 auto;
+	padding: 42px 0 72px;
+}
+
+.public-ledger-title {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+}
+
+.public-ledger-title .dashboard-kicker {
+	margin-bottom: 6px;
+}
+
+.public-ledger-title h1 {
+	margin: 0;
+	color: var(--ink);
+	font-family: 'Fraunces', Georgia, serif;
+	font-size: 36px;
+	font-weight: 600;
+	line-height: 1.05;
+}
+
+.anonymous-badge {
+	margin-top: 15px;
+	padding: 4px 9px;
+	border: 1px solid #cbd6ce;
+	border-radius: 999px;
+	color: #52635a;
+	font-size: 10px;
+	font-weight: 700;
+}
+
+.verify-panel {
+	margin-top: 27px;
+	padding: 25px 27px;
+	border: 1px solid #e0e5df;
+	border-radius: 9px;
+	background: #fff;
+	box-shadow: 0 5px 16px rgba(23, 47, 44, 0.035);
+}
+
+.verify-panel-heading h2 {
+	margin: 0;
+	color: var(--ink);
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.verify-form {
+	margin-top: 18px;
+}
+
+.verify-form label {
+	margin-bottom: 7px;
+	display: block;
+	color: #45554d;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.verify-input-row {
+	display: flex;
+	gap: 10px;
+}
+
+.verify-input-row input {
+	width: 100%;
+	min-width: 0;
+	min-height: 44px;
+	padding: 0 13px;
+	border: 1px solid #bfc9c1;
+	border-radius: 6px;
+	background: #fff;
+	color: var(--ink);
+	font: inherit;
+	font-size: 13px;
+}
+
+.verify-input-row input::placeholder {
+	color: #879189;
+}
+
+.verify-input-row input:focus-visible,
+.verify-input-row button:focus-visible,
+.public-ledger-back:focus-visible {
+	outline: 2px solid #2f8067;
+	outline-offset: 2px;
+}
+
+.verify-input-row button {
+	min-width: 96px;
+	min-height: 44px;
+	padding: 0 17px;
+	border: 0;
+	border-radius: 6px;
+	background: #12634f;
+	color: #fff;
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.verify-input-row button:hover:not(:disabled) {
+	background: #0e5141;
+}
+
+.verify-input-row button:disabled {
+	opacity: 0.7;
+	cursor: wait;
+}
+
+.receipt-error {
+	margin: 13px 0 0;
+	color: #a63c32;
+	font-size: 13px;
+}
+
+.receipt-result {
+	margin-top: 17px;
+	padding: 13px 14px;
+	border: 1px solid #53b58d;
+	border-radius: 7px;
+	background: #d7f8e9;
+}
+
+.receipt-pills {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 7px;
+}
+
+.receipt-pills > span {
+	padding: 5px 9px;
+	border: 1px solid #d5e0d8;
+	border-radius: 999px;
+	background: #fff;
+	color: #344b40;
+	font-size: 11px;
+	line-height: 1;
+}
+
+.receipt-pills > .receipt-found {
+	border-color: #12634f;
+	background: #12634f;
+	color: #fff;
+	font-weight: 700;
+}
+
+.receipt-campaign {
+	margin: 10px 0 0;
+	color: #436153;
+	font-size: 12px;
+}
+
+.receipt-links {
+	margin-top: 11px;
+	display: flex;
+	gap: 12px;
+}
+
+.receipt-links a {
+	color: #12634f;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.receipt-links a span {
+	margin-left: 3px;
+	color: #315fe8;
+}
+
+.ledger-section {
+	margin-top: 32px;
+	scroll-margin-top: 22px;
+}
+
+.ledger-section-heading {
+	margin-bottom: 11px;
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ledger-section-heading h2 {
+	margin: 0;
+	color: var(--ink);
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.ledger-section-heading > span {
+	color: var(--muted);
+	font-size: 11px;
+}
+
+.ledger-table-wrap {
+	border: 1px solid #dfe4df;
+	border-radius: 8px;
+	background: #fff;
+	overflow-x: auto;
+}
+
+.ledger-table {
+	width: 100%;
+	min-width: 640px;
+	border-collapse: collapse;
+	text-align: left;
+}
+
+.ledger-table th,
+.ledger-table td {
+	padding: 12px 14px;
+	border-bottom: 1px solid #e7ebe7;
+	font-size: 12px;
+}
+
+.ledger-table th {
+	background: #f0f2ef;
+	color: #59665f;
+	font-size: 10px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.ledger-table th:first-child {
+	border-radius: 7px 0 0 0;
+}
+
+.ledger-table th:last-child {
+	border-radius: 0 7px 0 0;
+}
+
+.ledger-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.ledger-table td {
+	color: #34463d;
+}
+
+.ledger-table td small,
+.ledger-subvalue {
+	margin-top: 4px;
+	display: block;
+	color: #77847c;
+	font-size: 10px;
+}
+
+.ledger-code {
+	color: #12634f;
+	font-weight: 700;
+}
+
+.ledger-amount {
+	color: #192f29 !important;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.evidence-link {
+	margin: 2px 6px 2px 0;
+	display: inline-block;
+	color: #12634f;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.evidence-link:hover {
+	text-decoration: underline;
+}
+
+.ledger-empty {
+	min-height: 74px;
+	padding: 22px;
+	border: 1px solid #dfe4df;
+	border-radius: 8px;
+	background: #fff;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+@media (max-width: 600px) {
+	.public-ledger-header {
+		min-height: 62px;
+		padding-inline: 16px;
+		border-radius: 0 0 30px 30px;
+	}
+
+	.public-ledger-content {
+		width: calc(100% - 28px);
+		padding-top: 30px;
+	}
+
+	.public-ledger-title h1 {
+		font-size: 30px;
+	}
+
+	.verify-panel {
+		padding: 20px 17px;
+	}
+
+	.verify-input-row {
+		align-items: stretch;
+	}
+
+	.verify-input-row button {
+		min-width: 82px;
+		padding-inline: 12px;
+	}
+
+	.receipt-pills > span {
+		font-size: 10px;
+	}
+
+	.ledger-section {
+		margin-top: 27px;
+	}
+}
+
 	.auth-screen {
 		min-height: 100vh;
 		padding: 36px;
