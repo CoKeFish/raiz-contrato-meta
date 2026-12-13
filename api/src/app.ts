@@ -5,6 +5,8 @@ import type { Context } from "hono";
 import { cors } from "hono/cors";
 import type { Almacen } from "./almacen.ts";
 import type { Config } from "./config.ts";
+import { CorreoSimulado, validarCorreo } from "./correo.ts";
+import type { Correo } from "./correo.ts";
 import {
   Rechazo, aUsd, compromisoDe, estadoDeHitos, nuevoRecibo, repartir, resumen, sumar, validarCampana,
 } from "./dominio.ts";
@@ -12,7 +14,7 @@ import type { Aporte, Campana, Evidencia, Liberacion } from "./dominio.ts";
 import type { Escrow } from "./escrow/tipos.ts";
 import { MEDIOS, cobrar } from "./rampa.ts";
 
-export interface Dependencias { config: Config; almacen: Almacen; escrow: Escrow }
+export interface Dependencias { config: Config; almacen: Almacen; escrow: Escrow; correo?: Correo }
 
 type Rol = "fundacion" | "verificador";
 const NOMBRE: Record<Rol, string> = { fundacion: "la fundación", verificador: "el verificador" };
@@ -37,7 +39,7 @@ function iguales(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-export function crearApp({ config, almacen, escrow }: Dependencias) {
+export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado() }: Dependencias) {
   const app = new Hono();
   const base = almacen.base;
   const enlaceTx = (tx: string | null) => (tx ? `${EXPLORADOR}/tx/${tx}` : null);
@@ -140,6 +142,7 @@ export function crearApp({ config, almacen, escrow }: Dependencias) {
     moneda: "USDC",
     copPorUsd: config.copPorUsd,
     rampa: "simulada",
+    correo: correo.modo,
     medios: MEDIOS,
     acceso: config.claveFundacion || config.claveVerificador ? "con clave" : "abierto (demo)",
     ...(await escrow.informe()),
@@ -180,32 +183,48 @@ export function crearApp({ config, almacen, escrow }: Dependencias) {
   });
 
   // Aporte de un donante. La rampa simulada cobra en pesos y la cuenta puente lo deposita en el escrow.
-  app.post("/campanas/:id/aportes", (c) => enTurno(async () => {
-    const campana = buscar(c.req.param("id"));
+  // Si da un correo, el recibo le llega ahí: la dirección se usa para ese envío y no se guarda.
+  app.post("/campanas/:id/aportes", async (c) => {
     const e = await cuerpo(c);
-    const enPesos = e.montoCop !== undefined;
-    if (enPesos && !(typeof e.montoCop === "number" && Number.isInteger(e.montoCop) && e.montoCop > 0)) {
-      throw new Rechazo(400, "montoCop: pesos enteros, mayor que cero");
-    }
-    const monto = enPesos ? aUsd(e.montoCop as number, config.copPorUsd) : (e.monto as number);
-    const yaRecaudado = sumar(base.aportes.filter((a) => a.campana === campana.id).map((a) => a.monto));
-    const reparto = repartir(campana.hitos, yaRecaudado, monto);
-    const cobro = cobrar(e.medio, enPesos ? (e.montoCop as number) : Math.round(monto * config.copPorUsd));
-    const { tx } = await escrow.depositar(campana.escrow.id, monto);
-    const recibo = nuevoRecibo(cobro.referencia);
-    const aporte: Aporte = {
-      compromiso: recibo.compromiso, campana: campana.id, monto, montoCop: cobro.montoCop,
-      medio: cobro.medio, fecha: new Date().toISOString(), reparto, tx,
-    };
-    base.aportes.push(aporte);
-    almacen.guardar();
+    const sinCorreo = e.correo === undefined || e.correo === null || e.correo === "";
+    const para = sinCorreo ? null : validarCorreo(e.correo);
+    const { campana, cobro, recibo, aporte } = await enTurno(async () => {
+      const campana = buscar(c.req.param("id"));
+      const enPesos = e.montoCop !== undefined;
+      if (enPesos && !(typeof e.montoCop === "number" && Number.isInteger(e.montoCop) && e.montoCop > 0)) {
+        throw new Rechazo(400, "montoCop: pesos enteros, mayor que cero");
+      }
+      const monto = enPesos ? aUsd(e.montoCop as number, config.copPorUsd) : (e.monto as number);
+      const yaRecaudado = sumar(base.aportes.filter((a) => a.campana === campana.id).map((a) => a.monto));
+      const reparto = repartir(campana.hitos, yaRecaudado, monto);
+      const cobro = cobrar(e.medio, enPesos ? (e.montoCop as number) : Math.round(monto * config.copPorUsd));
+      const { tx } = await escrow.depositar(campana.escrow.id, monto);
+      const recibo = nuevoRecibo(cobro.referencia);
+      const aporte: Aporte = {
+        compromiso: recibo.compromiso, campana: campana.id, monto, montoCop: cobro.montoCop,
+        medio: cobro.medio, fecha: new Date().toISOString(), reparto, tx,
+      };
+      base.aportes.push(aporte);
+      almacen.guardar();
+      return { campana, cobro, recibo, aporte };
+    });
+    // El correo sale fuera de la fila del escrow y nunca tumba un aporte que ya quedó registrado.
+    const envio = para
+      ? await correo.enviarRecibo(para, {
+        codigo: recibo.codigo, compromiso: recibo.compromiso, campana: campana.titulo,
+        monto: aporte.monto, montoCop: aporte.montoCop, medio: aporte.medio, fecha: aporte.fecha,
+        destino: aporte.reparto.map((t) => ({ ...t, titulo: campana.hitos[t.hito].titulo })),
+        enlaceTx: enlaceTx(aporte.tx),
+      })
+      : { enviado: false, motivo: "No se pidió recibo por correo" };
     return c.json({
       codigo: recibo.codigo,
       aviso: "Guarda este código: es la única forma de comprobar tu aporte y no se puede recuperar.",
       pago: cobro,
       aporte: verAporte(aporte),
+      correo: envio,
     }, 201);
-  }));
+  });
 
   // Cualquiera puede comprobar un aporte con su identificador público...
   app.get("/aportes/:compromiso", (c) => c.json(comprobante(c.req.param("compromiso").toLowerCase())));
