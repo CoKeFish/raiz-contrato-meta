@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 
 type Screen = 'home' | 'login' | 'dashboard'
 
@@ -65,24 +65,178 @@ function LoginScreen({
   )
 }
 
-function DashboardPlaceholder({ onExit }: { onExit: () => void }) {
+type CampaignSummary = {
+  id: string
+  titulo: string
+  descripcion: string
+  meta: number
+  recaudado: number
+  hitosLiberados: number
+}
+
+const formatoUsdc = (monto: number) =>
+  `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 }).format(monto)} USDC`
+
+function Dashboard({ onExit }: { onExit: () => void }) {
+  const [campaigns, setCampaigns] = useState<CampaignSummary[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadCampaigns() {
+      setLoading(true)
+      setError(null)
+
+      try {
+        const response = await fetch('http://localhost:4010/campanas', {
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error('No se pudieron cargar las campañas.')
+
+        const data = (await response.json()) as CampaignSummary[]
+        setCampaigns(data)
+      } catch (loadError) {
+        if (!controller.signal.aborted) {
+          setError(loadError instanceof Error ? loadError.message : 'Error de conexión.')
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+
+    void loadCampaigns()
+    return () => controller.abort()
+  }, [refreshKey])
+
+  const totalRaised = campaigns.reduce((total, campaign) => total + campaign.recaudado, 0)
+  const completedMilestones = campaigns.reduce(
+    (total, campaign) => total + campaign.hitosLiberados,
+    0,
+  )
+
   return (
-    <main className="auth-screen" aria-labelledby="welcome-title">
-      <section className="auth-layout auth-layout-success">
-        <div className="auth-content auth-success">
-          <a className="auth-brand" href="#inicio" onClick={onExit}>
-            <img src="/semillero.png" alt="" aria-hidden="true" />
-            <span>Semillero de metas</span>
-          </a>
-          <p className="auth-eyebrow">Acceso de demostración</p>
-          <h1 id="welcome-title">Sesión iniciada</h1>
-          <p>El acceso funcionó. Tu espacio personal estará disponible próximamente.</p>
-          <button className="auth-back" type="button" onClick={onExit}>
-            Volver al inicio
+    <div className="dashboard-shell">
+      <header className="dashboard-header">
+        <a className="dashboard-brand" href="#resumen">
+          <img src="/semillero.png" alt="" aria-hidden="true" />
+          <span>Semillero de metas</span>
+        </a>
+        <nav className="dashboard-nav" aria-label="Navegación del dashboard">
+          <a className="dashboard-nav-active" href="#resumen">Resumen</a>
+          <a href="#campanas-dashboard">Campañas</a>
+        </nav>
+        <div className="dashboard-account">
+          <span className="demo-badge">Modo demostración</span>
+          <button type="button" className="logout-button" onClick={onExit}>
+            Salir
           </button>
         </div>
-      </section>
-    </main>
+      </header>
+
+      <main className="dashboard-main" id="resumen">
+        <div className="dashboard-heading">
+          <div>
+            <p className="dashboard-kicker">Espacio de gestión</p>
+            <h1>Resumen</h1>
+            <p>Un vistazo a las metas y aportes de la comunidad.</p>
+          </div>
+          <button
+            className="refresh-button"
+            type="button"
+            onClick={() => setRefreshKey((key) => key + 1)}
+            disabled={loading}
+          >
+            <span aria-hidden="true">↻</span> Actualizar
+          </button>
+        </div>
+
+        <section className="dashboard-stats" aria-label="Indicadores generales">
+          <article className="stat-item">
+            <p>Campañas</p>
+            <strong>{loading ? '…' : error ? '—' : campaigns.length}</strong>
+            <span>Iniciativas registradas</span>
+          </article>
+          <article className="stat-item">
+            <p>Aportes reunidos</p>
+            <strong>{loading ? '…' : error ? '—' : formatoUsdc(totalRaised)}</strong>
+            <span>En todas las campañas</span>
+          </article>
+          <article className="stat-item">
+            <p>Hitos liberados</p>
+            <strong>{loading ? '…' : error ? '—' : completedMilestones}</strong>
+            <span>Metas verificadas</span>
+          </article>
+        </section>
+
+        <section className="campaign-list-section" id="campanas-dashboard">
+          <div className="campaign-list-heading">
+            <div>
+              <p className="dashboard-kicker">Actividad</p>
+              <h2>Campañas de la comunidad</h2>
+            </div>
+            {!error && <span>{loading ? 'Cargando' : `${campaigns.length} campañas`}</span>}
+          </div>
+
+          {error ? (
+            <div className="dashboard-message" role="alert">
+              <div>
+                <h3>No se pudo conectar con el servicio</h3>
+                <p>{error} Comprueba que el API esté activo e inténtalo de nuevo.</p>
+              </div>
+              <button type="button" className="refresh-button" onClick={() => setRefreshKey((key) => key + 1)}>
+                Reintentar
+              </button>
+            </div>
+          ) : loading ? (
+            <div className="dashboard-message" role="status">Cargando campañas…</div>
+          ) : campaigns.length === 0 ? (
+            <div className="dashboard-message">
+              <h3>Aún no hay campañas</h3>
+              <p>Cuando se publiquen iniciativas, aparecerán aquí.</p>
+            </div>
+          ) : (
+            <div className="campaign-list">
+              {campaigns.map((campaign) => {
+                const progress = campaign.meta > 0
+                  ? Math.min(100, Math.round((campaign.recaudado / campaign.meta) * 100))
+                  : 0
+
+                return (
+                  <article className="campaign-row" key={campaign.id}>
+                    <div className="campaign-row-info">
+                      <div>
+                        <h3>{campaign.titulo}</h3>
+                        <p>{campaign.descripcion || 'Iniciativa comunitaria'}</p>
+                      </div>
+                      <span className={`campaign-status ${progress === 100 ? 'is-complete' : ''}`}>
+                        {progress === 100 ? 'Meta cumplida' : 'En curso'}
+                      </span>
+                    </div>
+                    <div className="campaign-progress-labels">
+                      <span>{formatoUsdc(campaign.recaudado)} reunidos</span>
+                      <span>Meta {formatoUsdc(campaign.meta)}</span>
+                    </div>
+                    <div
+                      className="campaign-progress-track"
+                      role="progressbar"
+                      aria-label={`Avance de ${campaign.titulo}`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={progress}
+                    >
+                      <span style={{ width: `${progress}%` }} />
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
   )
 }
 
@@ -99,7 +253,7 @@ function App() {
   }
 
   if (screen === 'dashboard') {
-    return <DashboardPlaceholder onExit={() => setScreen('home')} />
+    return <Dashboard onExit={() => setScreen('home')} />
   }
 
   return (
