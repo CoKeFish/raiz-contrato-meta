@@ -65,6 +65,15 @@ function LoginScreen({
   )
 }
 
+type DashboardMilestone = {
+  n: number
+  titulo: string
+  monto: number
+  cubierto: number
+  estado: string
+  evidencias: Array<{ sha256: string; url: string; nombre: string; nota: string }>
+}
+
 type CampaignSummary = {
   id: string
   titulo: string
@@ -74,6 +83,7 @@ type CampaignSummary = {
   liberado: number
   retenido: number
   hitosLiberados: number
+  hitos: DashboardMilestone[]
 }
 
 type LedgerCampaign = {
@@ -118,11 +128,249 @@ const formatoFecha = (fecha: string) =>
 const nombreEstado = (estado: string) =>
   estado.replaceAll('_', ' ').replace(/^\w/, (letra) => letra.toUpperCase())
 
+type MilestoneDraft = { titulo: string; monto: string }
+
+function CampaignCreateForm({
+  onCancel,
+  onCreated,
+}: {
+  onCancel: () => void
+  onCreated: () => void
+}) {
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [milestones, setMilestones] = useState<MilestoneDraft[]>([{ titulo: '', monto: '' }])
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const total = milestones.reduce((sum, milestone) => sum + (Number(milestone.monto) || 0), 0)
+
+  function updateMilestone(index: number, field: keyof MilestoneDraft, value: string) {
+    setMilestones((current) => current.map((milestone, milestoneIndex) =>
+      milestoneIndex === index ? { ...milestone, [field]: value } : milestone,
+    ))
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSubmitting(true)
+    setError(null)
+
+    try {
+      const response = await fetch('http://localhost:4010/campanas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-rol': 'fundacion' },
+        body: JSON.stringify({
+          titulo: title.trim(),
+          descripcion: description.trim(),
+          hitos: milestones.map((milestone) => ({
+            titulo: milestone.titulo.trim(),
+            descripcion: '',
+            monto: Number(milestone.monto),
+          })),
+        }),
+      })
+      const result = await response.json() as { error?: string }
+      if (!response.ok) throw new Error(result.error ?? 'No se pudo crear la campaña.')
+      onCreated()
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : 'Error de conexión.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <section className="campaign-create-view" aria-labelledby="campaign-create-title">
+      <div className="campaign-create-heading">
+        <div>
+          <p className="dashboard-kicker">Campañas · Nueva</p>
+          <h1 id="campaign-create-title">Nueva campaña</h1>
+        </div>
+        <button className="campaign-cancel-button" type="button" onClick={onCancel}>
+          Volver a campañas
+        </button>
+      </div>
+
+      <form className="campaign-create-form" onSubmit={handleSubmit}>
+        <div className="campaign-create-fields">
+          <label className="campaign-field">
+            <span>Título</span>
+            <input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              maxLength={80}
+              placeholder="Ej. Regreso a clases"
+              required
+            />
+          </label>
+          <label className="campaign-field">
+            <span>Descripción</span>
+            <textarea
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              maxLength={500}
+              rows={4}
+              placeholder="Describe el propósito de esta campaña"
+            />
+          </label>
+        </div>
+
+        <div className="milestone-editor">
+          <div className="milestone-editor-heading">
+            <div>
+              <p className="dashboard-kicker">Ejecución por etapas</p>
+              <h2>Hitos</h2>
+            </div>
+            <span>{milestones.length} / 10</span>
+          </div>
+          <div className="milestone-fields-heading" aria-hidden="true">
+            <span>Hito</span><span>Monto (USDC)</span><span>Quitar</span>
+          </div>
+          <div className="milestone-fields">
+            {milestones.map((milestone, index) => (
+              <div className="milestone-field-row" key={index}>
+                <input
+                  aria-label={`Nombre del hito ${index + 1}`}
+                  value={milestone.titulo}
+                  onChange={(event) => updateMilestone(index, 'titulo', event.target.value)}
+                  maxLength={80}
+                  placeholder={`Hito ${index + 1}`}
+                  required
+                />
+                <input
+                  aria-label={`Monto del hito ${index + 1} en USDC`}
+                  type="number"
+                  min="0.01"
+                  max="10000"
+                  step="0.01"
+                  value={milestone.monto}
+                  onChange={(event) => updateMilestone(index, 'monto', event.target.value)}
+                  placeholder="0.00"
+                  required
+                />
+                <button
+                  className="milestone-remove-button"
+                  type="button"
+                  aria-label={`Quitar hito ${index + 1}`}
+                  title={`Quitar hito ${index + 1}`}
+                  disabled={milestones.length === 1}
+                  onClick={() => setMilestones((current) => current.filter((_, i) => i !== index))}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="milestone-editor-footer">
+            <button
+              className="milestone-add-button"
+              type="button"
+              disabled={milestones.length >= 10}
+              onClick={() => setMilestones((current) => [...current, { titulo: '', monto: '' }])}
+            >
+              <span aria-hidden="true">+</span> Agregar hito
+            </button>
+            <strong>Total {formatoUsdc(total)}</strong>
+          </div>
+        </div>
+
+        <div className="campaign-create-footer">
+          <p>Los hitos y sus montos quedan fijos al crear la campaña.</p>
+          <div>
+            {error && <span className="campaign-create-error" role="alert">{error}</span>}
+            <button className="campaign-submit-button" type="submit" disabled={submitting}>
+              {submitting ? 'Creando…' : 'Crear campaña'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  )
+}
+
+function EvidenceUploadForm({
+  campaignId,
+  milestone,
+  onCancel,
+  onUploaded,
+}: {
+  campaignId: string
+  milestone: DashboardMilestone
+  onCancel: () => void
+  onUploaded: () => void
+}) {
+  const [file, setFile] = useState<File | null>(null)
+  const [note, setNote] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!file) return
+
+    setUploading(true)
+    setError(null)
+    const body = new FormData()
+    body.append('archivo', file)
+    body.append('nota', note)
+
+    try {
+      const response = await fetch(
+        `http://localhost:4010/campanas/${campaignId}/hitos/${milestone.n}/evidencias`,
+        { method: 'POST', headers: { 'x-rol': 'fundacion' }, body },
+      )
+      const result = await response.json() as { error?: string }
+      if (!response.ok) throw new Error(result.error ?? 'No se pudo subir la evidencia.')
+      onUploaded()
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Error de conexión.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return (
+    <form className="evidence-upload-form" onSubmit={handleSubmit}>
+      <label className="evidence-file-field">
+        <span>Archivo de evidencia</span>
+        <input
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+          required
+          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+        />
+        <small>JPG, PNG, WebP o PDF · máximo 5 MB</small>
+      </label>
+      <label className="evidence-note-field">
+        <span>Nota</span>
+        <textarea
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          maxLength={500}
+          rows={3}
+          placeholder="Describe brevemente la evidencia"
+        />
+      </label>
+      {error && <p className="campaign-create-error" role="alert">{error}</p>}
+      <div className="evidence-form-actions">
+        <button className="campaign-cancel-button" type="button" onClick={onCancel}>Cancelar</button>
+        <button className="campaign-submit-button" type="submit" disabled={!file || uploading}>
+          {uploading ? 'Subiendo…' : 'Enviar evidencia'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
 function Dashboard({ onExit }: { onExit: () => void }) {
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [creatingCampaign, setCreatingCampaign] = useState(false)
+  const [uploadTarget, setUploadTarget] = useState<{ campaignId: string; milestone: DashboardMilestone } | null>(null)
+  const [approvingMilestone, setApprovingMilestone] = useState<string | null>(null)
+  const [workflowError, setWorkflowError] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -156,6 +404,28 @@ function Dashboard({ onExit }: { onExit: () => void }) {
   const totalReleased = campaigns.reduce((total, campaign) => total + campaign.liberado, 0)
   const totalInCustody = campaigns.reduce((total, campaign) => total + campaign.retenido, 0)
 
+  async function approveMilestone(campaignId: string, milestone: DashboardMilestone) {
+    if (!window.confirm(`¿Aprobar y liberar los fondos del hito “${milestone.titulo}”? Esta acción no se puede deshacer.`)) return
+
+    const key = `${campaignId}:${milestone.n}`
+    setApprovingMilestone(key)
+    setWorkflowError(null)
+
+    try {
+      const response = await fetch(
+        `http://localhost:4010/campanas/${campaignId}/hitos/${milestone.n}/aprobacion`,
+        { method: 'POST', headers: { 'x-rol': 'verificador' } },
+      )
+      const result = await response.json() as { error?: string }
+      if (!response.ok) throw new Error(result.error ?? 'No se pudo aprobar el hito.')
+      setRefreshKey((current) => current + 1)
+    } catch (approvalError) {
+      setWorkflowError(approvalError instanceof Error ? approvalError.message : 'Error de conexión.')
+    } finally {
+      setApprovingMilestone(null)
+    }
+  }
+
   return (
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar">
@@ -183,14 +453,24 @@ function Dashboard({ onExit }: { onExit: () => void }) {
         <header className="dashboard-header">
           <span className="dashboard-section-label">Dashboard</span>
         </header>
+        {creatingCampaign ? (
+          <CampaignCreateForm
+            onCancel={() => setCreatingCampaign(false)}
+            onCreated={() => {
+              setCreatingCampaign(false)
+              setRefreshKey((key) => key + 1)
+            }}
+          />
+        ) : (
+          <>
         <div className="dashboard-heading">
           <div>
             <h1>Panel de Control de la Organización</h1>
             <p>Administrá contratos individuales, conciliá transferencias bancarias y aprobá tramos de USD 100.</p>
           </div>
-          <a className="new-campaign-button" href="#campanas-dashboard">
+          <button className="new-campaign-button" type="button" onClick={() => setCreatingCampaign(true)}>
             <span aria-hidden="true">+</span> Nueva Campaña
-          </a>
+          </button>
         </div>
 
         <section className="dashboard-stats" aria-label="Indicadores generales">
@@ -281,12 +561,79 @@ function Dashboard({ onExit }: { onExit: () => void }) {
                     >
                       <span style={{ width: `${progress}%` }} />
                     </div>
+                    <div className="campaign-milestones">
+                      {campaign.hitos.map((milestone) => {
+                        const actionKey = `${campaign.id}:${milestone.n}`
+                        const canUpload = milestone.estado === 'financiado' || milestone.estado === 'en_revision'
+
+                        return (
+                          <div className="campaign-milestone" key={milestone.n}>
+                            <div className="campaign-milestone-heading">
+                              <div>
+                                <h4>Hito {milestone.n + 1} · {milestone.titulo}</h4>
+                                <p>{formatoUsdc(milestone.cubierto)} de {formatoUsdc(milestone.monto)}</p>
+                              </div>
+                              <span className={`milestone-status milestone-status-${milestone.estado}`}>
+                                {nombreEstado(milestone.estado)}
+                              </span>
+                            </div>
+                            {milestone.evidencias.length > 0 && (
+                              <div className="campaign-evidence-list">
+                                {milestone.evidencias.map((evidence) => (
+                                  <a href={evidence.url} target="_blank" rel="noreferrer" key={evidence.sha256}>
+                                    Ver evidencia · {evidence.nombre}
+                                  </a>
+                                ))}
+                              </div>
+                            )}
+                            <div className="milestone-action-row">
+                              {canUpload && (
+                                <button
+                                  className="milestone-add-button"
+                                  type="button"
+                                  onClick={() => {
+                                    setWorkflowError(null)
+                                    setUploadTarget({ campaignId: campaign.id, milestone })
+                                  }}
+                                >
+                                  {milestone.estado === 'en_revision' ? 'Agregar evidencia' : 'Subir evidencia'}
+                                </button>
+                              )}
+                              {milestone.estado === 'en_revision' && (
+                                <button
+                                  className="campaign-submit-button"
+                                  type="button"
+                                  disabled={approvingMilestone === actionKey}
+                                  onClick={() => void approveMilestone(campaign.id, milestone)}
+                                >
+                                  {approvingMilestone === actionKey ? 'Aprobando…' : 'Aprobar y liberar'}
+                                </button>
+                              )}
+                            </div>
+                            {workflowError && <p className="campaign-create-error" role="alert">{workflowError}</p>}
+                            {uploadTarget?.campaignId === campaign.id && uploadTarget.milestone.n === milestone.n && (
+                              <EvidenceUploadForm
+                                campaignId={campaign.id}
+                                milestone={milestone}
+                                onCancel={() => setUploadTarget(null)}
+                                onUploaded={() => {
+                                  setUploadTarget(null)
+                                  setRefreshKey((current) => current + 1)
+                                }}
+                              />
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
                   </article>
                 )
               })}
             </div>
           )}
         </section>
+          </>
+        )}
 
         <span className="dashboard-settings-anchor" id="configuracion" />
       </main>

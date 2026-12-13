@@ -1740,6 +1740,142 @@ a {
 		background: var(--green);
 	}
 
+	.campaign-milestones {
+		margin-top: 20px;
+		display: grid;
+		gap: 9px;
+	}
+
+	.campaign-milestone {
+		padding: 14px 15px;
+		border: 1px solid #e4e9e4;
+		border-radius: 7px;
+		background: #fbfcfa;
+	}
+
+	.campaign-milestone-heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 14px;
+	}
+
+	.campaign-milestone-heading h4 {
+		margin: 0;
+		color: #263d33;
+		font-size: 13px;
+		font-weight: 700;
+	}
+
+	.campaign-milestone-heading p {
+		margin: 5px 0 0;
+		color: #77847c;
+		font-size: 11px;
+	}
+
+	.milestone-status {
+		flex: 0 0 auto;
+		padding: 5px 9px;
+		border-radius: 999px;
+		background: #edf2ee;
+		color: #52635a;
+		font-size: 10px;
+		font-weight: 700;
+	}
+
+	.milestone-status-financiado,
+	.milestone-status-en_revision {
+		background: #fff3dc;
+		color: #8a5a16;
+	}
+
+	.milestone-status-liberado {
+		background: #e3f4e9;
+		color: #236043;
+	}
+
+	.campaign-evidence-list {
+		margin-top: 10px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.campaign-evidence-list a {
+		color: #17684f;
+		font-size: 11px;
+		font-weight: 700;
+	}
+
+	.campaign-evidence-list a:hover {
+		text-decoration: underline;
+	}
+
+	.milestone-action-row,
+	.evidence-form-actions {
+		margin-top: 11px;
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 9px;
+	}
+
+	.evidence-upload-form {
+		margin-top: 14px;
+		padding: 15px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(180px, 0.7fr);
+		align-items: start;
+		gap: 14px;
+		border: 1px dashed #b6c8bc;
+		border-radius: 7px;
+		background: #fff;
+	}
+
+	.evidence-file-field,
+	.evidence-note-field {
+		display: grid;
+		gap: 7px;
+		color: #45554d;
+		font-size: 11px;
+		font-weight: 700;
+	}
+
+	.evidence-file-field input {
+		width: 100%;
+		min-height: 42px;
+		padding: 8px;
+		border: 1px solid #d5ddd6;
+		border-radius: 5px;
+		background: #fff;
+		color: var(--ink);
+		font-size: 11px;
+	}
+
+	.evidence-file-field small {
+		color: #77847c;
+		font-size: 10px;
+		font-weight: 400;
+	}
+
+	.evidence-note-field textarea {
+		width: 100%;
+		min-height: 70px;
+		padding: 9px;
+		border: 1px solid #d5ddd6;
+		border-radius: 5px;
+		color: var(--ink);
+		font: inherit;
+		font-size: 12px;
+		resize: vertical;
+	}
+
+	.evidence-form-actions {
+		grid-column: 1 / -1;
+		justify-content: flex-end;
+		margin-top: 0;
+	}
+
 	.dashboard-message {
 		min-height: 130px;
 		padding: 26px;
@@ -1754,6 +1890,244 @@ a {
 	.dashboard-message p {
 		margin: 8px 0 0;
 		line-height: 1.6;
+	}
+
+	.campaign-create-view {
+		margin-top: 20px;
+	}
+
+	.campaign-create-heading,
+	.milestone-editor-heading,
+	.campaign-create-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	.campaign-create-heading h1 {
+		margin: 0;
+		color: var(--ink);
+		font-family: 'Fraunces', Georgia, serif;
+		font-size: 34px;
+		font-weight: 600;
+	}
+
+	.campaign-cancel-button,
+	.milestone-add-button {
+		min-height: 38px;
+		padding: 0 13px;
+		border: 1px solid #cbd9d0;
+		border-radius: 6px;
+		background: #fff;
+		color: var(--green);
+		font-size: 12px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.campaign-cancel-button:hover,
+	.milestone-add-button:hover:not(:disabled) {
+		background: #f0f5f1;
+	}
+
+	.campaign-create-form {
+		margin-top: 20px;
+		padding: 24px;
+		display: grid;
+		grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.25fr);
+		align-items: start;
+		gap: 28px;
+		border: 1px solid #e1e6e1;
+		border-radius: 9px;
+		background: #fff;
+	}
+
+	.campaign-create-fields {
+		display: grid;
+		gap: 17px;
+	}
+
+	.campaign-field {
+		display: grid;
+		gap: 7px;
+		color: #45554d;
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	.campaign-field input,
+	.campaign-field textarea,
+	.milestone-field-row input {
+		width: 100%;
+		min-width: 0;
+		padding: 10px 12px;
+		border: 1px solid #c9d1ca;
+		border-radius: 6px;
+		background: #fff;
+		color: var(--ink);
+		font: inherit;
+		font-size: 13px;
+	}
+
+	.campaign-field input {
+		min-height: 42px;
+	}
+
+	.campaign-field textarea {
+		min-height: 112px;
+		resize: vertical;
+	}
+
+	.campaign-field input:focus-visible,
+	.campaign-field textarea:focus-visible,
+	.milestone-field-row input:focus-visible {
+		outline: 2px solid #2f8067;
+		outline-offset: 2px;
+	}
+
+	.milestone-editor-heading {
+		margin-bottom: 12px;
+	}
+
+	.milestone-editor-heading h2 {
+		margin: 0;
+		color: var(--ink);
+		font-size: 19px;
+	}
+
+	.milestone-editor-heading > span {
+		color: var(--muted);
+		font-size: 11px;
+	}
+
+	.milestone-fields-heading,
+	.milestone-field-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(105px, 0.42fr) 42px;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.milestone-fields-heading {
+		min-height: 34px;
+		padding: 0 10px;
+		border: 1px solid #e1e6e1;
+		border-radius: 6px 6px 0 0;
+		background: #f5f6f4;
+		color: #64736d;
+		font-size: 10px;
+		font-weight: 700;
+	}
+
+	.milestone-field-row {
+		min-height: 48px;
+		padding: 6px 10px;
+		border: 1px solid #e1e6e1;
+		border-top: 0;
+	}
+
+	.milestone-field-row:last-child {
+		border-radius: 0 0 6px 6px;
+	}
+
+	.milestone-field-row input {
+		min-height: 35px;
+		padding: 7px 9px;
+		font-size: 12px;
+	}
+
+	.milestone-remove-button {
+		width: 34px;
+		height: 34px;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: #9c4a3e;
+		font-size: 22px;
+		cursor: pointer;
+	}
+
+	.milestone-remove-button:hover:not(:disabled) {
+		background: #f9ece9;
+	}
+
+	.milestone-remove-button:disabled,
+	.milestone-add-button:disabled {
+		color: #a5aea7;
+		cursor: not-allowed;
+	}
+
+	.milestone-editor-footer {
+		margin-top: 11px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.milestone-add-button {
+		min-height: 34px;
+		padding-inline: 11px;
+	}
+
+	.milestone-add-button span {
+		margin-right: 4px;
+		font-size: 16px;
+	}
+
+	.milestone-editor-footer strong {
+		color: #263d33;
+		font-size: 13px;
+	}
+
+	.campaign-create-footer {
+		grid-column: 1 / -1;
+		margin-top: 0;
+		padding-top: 17px;
+		border-top: 1px solid #e6eae6;
+	}
+
+	.campaign-create-footer > p {
+		margin: 0;
+		padding: 7px 10px;
+		border: 1px solid #eccb89;
+		border-radius: 999px;
+		background: #fff8e9;
+		color: #7e5a1d;
+		font-size: 10px;
+	}
+
+	.campaign-create-footer > div {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.campaign-create-error {
+		color: #a63c32;
+		font-size: 12px;
+	}
+
+	.campaign-submit-button {
+		min-height: 42px;
+		padding: 0 18px;
+		border: 0;
+		border-radius: 7px;
+		background: #12634f;
+		color: #fff;
+		font-size: 13px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.campaign-submit-button:hover:not(:disabled) {
+		background: #0e5141;
+	}
+
+	.campaign-submit-button:disabled {
+		opacity: 0.7;
+		cursor: wait;
 	}
 
 	@media (max-width: 760px) {
@@ -1775,6 +2149,40 @@ a {
 		.dashboard-main {
 			width: calc(100% - 36px);
 			padding-top: 35px;
+		}
+
+		.campaign-create-form {
+			grid-template-columns: 1fr;
+			gap: 24px;
+			padding: 18px;
+		}
+
+		.campaign-create-footer {
+			grid-column: auto;
+			align-items: flex-start;
+			flex-direction: column;
+		}
+
+		.campaign-create-footer > div {
+			width: 100%;
+			justify-content: space-between;
+		}
+
+		.campaign-create-heading h1 {
+			font-size: 28px;
+		}
+
+		.campaign-milestone-heading {
+			align-items: flex-start;
+		}
+
+		.evidence-upload-form {
+			grid-template-columns: 1fr;
+		}
+
+		.evidence-form-actions {
+			grid-column: auto;
+			justify-content: flex-start;
 		}
 
 		.dashboard-stats {
