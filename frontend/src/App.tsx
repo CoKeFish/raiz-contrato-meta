@@ -71,11 +71,16 @@ type CampaignSummary = {
   descripcion: string
   meta: number
   recaudado: number
+  liberado: number
+  retenido: number
   hitosLiberados: number
 }
 
 const formatoUsdc = (monto: number) =>
   `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 }).format(monto)} USDC`
+
+const formatoUsd = (monto: number) =>
+  `USD ${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 }).format(monto)}`
 
 function Dashboard({ onExit }: { onExit: () => void }) {
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([])
@@ -112,62 +117,61 @@ function Dashboard({ onExit }: { onExit: () => void }) {
   }, [refreshKey])
 
   const totalRaised = campaigns.reduce((total, campaign) => total + campaign.recaudado, 0)
-  const completedMilestones = campaigns.reduce(
-    (total, campaign) => total + campaign.hitosLiberados,
-    0,
-  )
+  const totalReleased = campaigns.reduce((total, campaign) => total + campaign.liberado, 0)
+  const totalInCustody = campaigns.reduce((total, campaign) => total + campaign.retenido, 0)
 
   return (
     <div className="dashboard-shell">
-      <header className="dashboard-header">
+      <aside className="dashboard-sidebar">
         <a className="dashboard-brand" href="#resumen">
           <img src="/semillero.png" alt="" aria-hidden="true" />
-          <span>Semillero de metas</span>
+          <span><strong>Semillero</strong><small>Admin</small></span>
         </a>
         <nav className="dashboard-nav" aria-label="Navegación del dashboard">
-          <a className="dashboard-nav-active" href="#resumen">Resumen</a>
-          <a href="#campanas-dashboard">Campañas</a>
+          <a className="dashboard-nav-active" href="#resumen">
+            <span className="dashboard-nav-icon" aria-hidden="true">▦</span>Dashboard
+          </a>
+          <a href="#configuracion">
+            <span className="dashboard-nav-icon" aria-hidden="true">⚙</span>Configuración
+          </a>
         </nav>
-        <div className="dashboard-account">
+        <div className="dashboard-sidebar-footer">
           <span className="demo-badge">Modo demostración</span>
           <button type="button" className="logout-button" onClick={onExit}>
             Salir
           </button>
         </div>
-      </header>
+      </aside>
 
       <main className="dashboard-main" id="resumen">
+        <header className="dashboard-header">
+          <span className="dashboard-section-label">Dashboard</span>
+        </header>
         <div className="dashboard-heading">
           <div>
-            <p className="dashboard-kicker">Espacio de gestión</p>
-            <h1>Resumen</h1>
-            <p>Un vistazo a las metas y aportes de la comunidad.</p>
+            <h1>Panel de Control de la Organización</h1>
+            <p>Administrá contratos individuales, conciliá transferencias bancarias y aprobá tramos de USD 100.</p>
           </div>
-          <button
-            className="refresh-button"
-            type="button"
-            onClick={() => setRefreshKey((key) => key + 1)}
-            disabled={loading}
-          >
-            <span aria-hidden="true">↻</span> Actualizar
-          </button>
+          <a className="new-campaign-button" href="#campanas-dashboard">
+            <span aria-hidden="true">+</span> Nueva Campaña
+          </a>
         </div>
 
         <section className="dashboard-stats" aria-label="Indicadores generales">
           <article className="stat-item">
-            <p>Campañas</p>
-            <strong>{loading ? '…' : error ? '—' : campaigns.length}</strong>
-            <span>Iniciativas registradas</span>
+            <p>TOTAL RECAUDADO (AUDITADO)</p>
+            <strong>{loading ? '…' : error ? '—' : formatoUsd(totalRaised)}</strong>
+            <span>100% respaldado en libro público</span>
           </article>
-          <article className="stat-item">
-            <p>Aportes reunidos</p>
-            <strong>{loading ? '…' : error ? '—' : formatoUsdc(totalRaised)}</strong>
-            <span>En todas las campañas</span>
+          <article className="stat-item stat-item-released">
+            <p>LIBERADO EN HITOS DE $100</p>
+            <strong>{loading ? '…' : error ? '—' : formatoUsd(totalReleased)}</strong>
+            <span>Con facturas y evidencia aprobada</span>
           </article>
-          <article className="stat-item">
-            <p>Hitos liberados</p>
-            <strong>{loading ? '…' : error ? '—' : completedMilestones}</strong>
-            <span>Metas verificadas</span>
+          <article className="stat-item stat-item-custody">
+            <p>EN CUSTODIA (ESCROW ACTIVO)</p>
+            <strong>{loading ? '…' : error ? '—' : formatoUsd(totalInCustody)}</strong>
+            <span>Aguardando rendición del próximo tramo</span>
           </article>
         </section>
 
@@ -177,7 +181,19 @@ function Dashboard({ onExit }: { onExit: () => void }) {
               <p className="dashboard-kicker">Actividad</p>
               <h2>Campañas de la comunidad</h2>
             </div>
-            {!error && <span>{loading ? 'Cargando' : `${campaigns.length} campañas`}</span>}
+            <div className="campaign-list-actions">
+              {!error && <span>{loading ? 'Cargando' : `${campaigns.length} campañas`}</span>}
+              <button
+                className="refresh-button"
+                type="button"
+                onClick={() => setRefreshKey((key) => key + 1)}
+                disabled={loading}
+                aria-label="Actualizar campañas"
+                title="Actualizar campañas"
+              >
+                <span aria-hidden="true">↻</span>
+              </button>
+            </div>
           </div>
 
           {error ? (
@@ -235,6 +251,8 @@ function Dashboard({ onExit }: { onExit: () => void }) {
             </div>
           )}
         </section>
+
+        <span className="dashboard-settings-anchor" id="configuracion" />
       </main>
     </div>
   )
