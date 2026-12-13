@@ -1,4 +1,107 @@
+import { useState, type FormEvent } from 'react'
+
+type Screen = 'home' | 'login' | 'dashboard'
+
+function LoginScreen({
+  onBack,
+  onSubmit,
+}: {
+  onBack: () => void
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+}) {
+  return (
+    <main className="auth-screen" aria-labelledby="login-title">
+      <section className="auth-layout">
+        <aside className="auth-aside">
+          <a className="auth-brand" href="#inicio" onClick={onBack}>
+            <img src="/semillero.png" alt="" aria-hidden="true" />
+            <span>Semillero de metas</span>
+          </a>
+          <div>
+            <p className="auth-eyebrow">Aportes con propósito</p>
+            <h1>Las metas que nos unen.</h1>
+            <p>Entra para acompañar proyectos que hacen crecer a la comunidad.</p>
+          </div>
+          <span className="auth-aside-mark" aria-hidden="true">S.</span>
+        </aside>
+
+        <div className="auth-content">
+          <button className="auth-back" type="button" onClick={onBack}>
+            <span aria-hidden="true">←</span> Volver al inicio
+          </button>
+          <div className="auth-form-wrap">
+            <p className="auth-eyebrow">Bienvenido de vuelta</p>
+            <h2 id="login-title">Inicia sesión</h2>
+            <p className="auth-intro">Ingresa tus datos para continuar.</p>
+            <form className="auth-form" onSubmit={onSubmit}>
+              <label htmlFor="login-email">Correo electrónico</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                placeholder="nombre@correo.com"
+                required
+              />
+              <label htmlFor="login-password">Contraseña</label>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                minLength={8}
+                placeholder="Mínimo 8 caracteres"
+                required
+              />
+              <button className="auth-submit" type="submit">Entrar</button>
+            </form>
+            <p className="auth-note">
+              Acceso de demostración: las credenciales todavía no se validan con un servicio.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}
+
+function DashboardPlaceholder({ onExit }: { onExit: () => void }) {
+  return (
+    <main className="auth-screen" aria-labelledby="welcome-title">
+      <section className="auth-layout auth-layout-success">
+        <div className="auth-content auth-success">
+          <a className="auth-brand" href="#inicio" onClick={onExit}>
+            <img src="/semillero.png" alt="" aria-hidden="true" />
+            <span>Semillero de metas</span>
+          </a>
+          <p className="auth-eyebrow">Acceso de demostración</p>
+          <h1 id="welcome-title">Sesión iniciada</h1>
+          <p>El acceso funcionó. Tu espacio personal estará disponible próximamente.</p>
+          <button className="auth-back" type="button" onClick={onExit}>
+            Volver al inicio
+          </button>
+        </div>
+      </section>
+    </main>
+  )
+}
+
 function App() {
+  const [screen, setScreen] = useState<Screen>('home')
+
+  function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setScreen('dashboard')
+  }
+
+  if (screen === 'login') {
+    return <LoginScreen onBack={() => setScreen('home')} onSubmit={handleLogin} />
+  }
+
+  if (screen === 'dashboard') {
+    return <DashboardPlaceholder onExit={() => setScreen('home')} />
+  }
+
   return (
     <div className="site-shell" id="inicio">
       <header className="topbar">
@@ -12,7 +115,7 @@ function App() {
           <a href="#transparencia">Transparencia</a>
           <a href="#contacto">Contacto</a>
         </nav>
-        <button className="login-button" type="button">
+        <button className="login-button" type="button" onClick={() => setScreen('login')}>
           Entrar
         </button>
       </header>
