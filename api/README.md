@@ -73,6 +73,7 @@ Los montos van en USDC con máximo dos decimales. Los hitos se numeran desde 0.
 | `POST /campanas` | Fundación | Crea la campaña y su escrow con hitos y montos |
 | `GET /campanas/:id` | Público | Detalle: hitos, evidencias, liberaciones y libro de aportes |
 | `GET /campanas/:id/cadena` | Público | Compara el libro del servicio con el escrow en la red |
+| `GET /campanas/:id/compartir` | Público | Mensaje y enlaces listos para los botones de compartir en redes |
 | `POST /campanas/:id/aportes` | Donante | Cobra con la rampa simulada, deposita en el escrow y, si se da un correo, envía el recibo |
 | `POST /aportes/verificar` | Donante | Comprueba un aporte con el código del recibo |
 | `GET /aportes/:compromiso` | Público | Lo mismo, con el identificador público del aporte |
@@ -180,6 +181,64 @@ transacción. La respuesta dice qué pasó con el envío:
 - Si el correo falla, el aporte **no** se revierte: ya quedó en el escrow y el código va en la respuesta.
 - La dirección se usa para ese envío y no se guarda: no va al libro, ni al disco, ni a la cadena.
   Sí pasa por Resend, que es quien entrega el correo.
+
+### Compartir en redes
+
+El servicio entrega el mensaje y un enlace ya armado por cada red. El front solo pone cada enlace
+en su botón:
+
+```bash
+curl "http://localhost:4010/campanas/c-c726cd82/compartir"
+```
+
+```json
+{
+  "momento": "campana",
+  "titulo": "Semillero de metas: Huerta escolar",
+  "texto": "Apoya «Huerta escolar» en Semillero de metas: van 10 de 20 USDC (50 %). La plata queda retenida y solo se libera cuando cada meta se cumple con evidencia.",
+  "url": "http://localhost:5173/?campana=c-c726cd82#campanas",
+  "redes": {
+    "whatsapp": "https://wa.me/?text=...",
+    "x": "https://x.com/intent/tweet?text=...&url=...",
+    "facebook": "https://www.facebook.com/sharer/sharer.php?u=...",
+    "telegram": "https://t.me/share/url?url=...&text=...",
+    "linkedin": "https://www.linkedin.com/sharing/share-offsite/?url=...",
+    "correo": "mailto:?subject=...&body=..."
+  },
+  "prueba": null
+}
+```
+
+Hay tres momentos para compartir, con el parámetro `momento`:
+
+| `momento` | Dónde va el botón | Qué dice el mensaje |
+|---|---|---|
+| `campana` (por defecto) | En la tarjeta o el detalle de la campaña | Cuánto va de la meta; si ya juntó todo, lo dice |
+| `aporte` | En la pantalla de gracias, después de donar | "Acabo de aportar…", sin monto ni código del recibo |
+| `hito` con `hito=N` | En un hito ya liberado | "Meta cumplida…" con el título del hito y lo que se entregó |
+
+Un botón es un enlace que abre la red en otra pestaña:
+
+```tsx
+const c = await (await fetch(`${API}/campanas/${id}/compartir?momento=aporte`)).json();
+
+<a href={c.redes.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+<button onClick={() => navigator.clipboard.writeText(c.url)}>Copiar enlace</button>
+```
+
+- En celulares, `navigator.share({ title: c.titulo, text: c.texto, url: c.url })` abre el menú de
+  compartir del teléfono. Instagram no tiene enlace para compartir desde la web: ahí sirve ese
+  menú o copiar el enlace.
+- `url` es la página que se comparte. Sale de `URL_WEB` (por defecto `http://localhost:5173`); el
+  front puede mandar otra con `?url=`, siempre que sea `http` o `https`.
+- `prueba` es el enlace a la transacción de la liberación en Stellar. Solo llega con
+  `momento=hito` y en testnet; sirve para un botón "Ver en Stellar".
+- El mensaje cabe en un post de X aunque los títulos sean largos: se recortan con "…".
+- Nada del donante entra al mensaje: ni el código, ni el identificador del aporte, ni el monto.
+- Con `localhost` el mensaje sale bien, pero quien lo reciba no puede abrir la página. Para eso el
+  front necesita una dirección pública en `URL_WEB`.
+- Responde `400` si `momento` o `url` no valen, `404` si no existe la campaña o el hito, y `409`
+  si el hito todavía no se ha liberado.
 
 ### Libro público con privacidad
 
