@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { CampaignDonations } from './donations/CampaignDonations.tsx'
 
 type Screen = 'home' | 'login' | 'dashboard' | 'public-ledger'
 
@@ -1040,6 +1041,8 @@ function App() {
             causa que te mueva.
           </p>
         </section>
+
+        <CampaignDonations onOpenLedger={() => setScreen('public-ledger')} />
 
         <section className="transparency-section" id="transparencia">
           <span className="transparency-mark" aria-hidden="true">01</span>
