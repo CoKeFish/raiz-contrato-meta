@@ -161,7 +161,11 @@ a {
 
 .hero-content {
 	width: min(820px, 100%);
-	padding: 64px 0 64px 70px;
+	min-height: 620px;
+	padding: 142px 0 48px 70px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
 	color: white;
 }
 
@@ -375,6 +379,7 @@ a {
 	}
 
 	.hero-content {
+		min-height: 560px;
 		padding-left: 46px;
 	}
 
@@ -447,7 +452,8 @@ a {
 
 	.hero-content {
 		width: 100%;
-		padding: 35px 25px 32px;
+		min-height: 640px;
+		padding: 140px 25px 34px;
 	}
 
 	.hero-copy {

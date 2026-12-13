@@ -297,9 +297,9 @@ function App() {
           <div className="hero-photo" aria-hidden="true" />
           <div className="hero-content">
             <div className="hero-copy">
-              <p className="eyebrow">Aportes que llegan a destino</p>
+              <p className="eyebrow">La Calera, Cundinamarca · Fundación desde 2021</p>
               <h1 id="hero-title">
-                Una comunidad fuerte crea <span>un futuro mejor.</span>
+                En La Calera sembramos amor, curiosidad y <span>futuro, niño a niño.</span>
               </h1>
               <p className="hero-description">
                 Conectamos personas con metas que transforman su comunidad, con
