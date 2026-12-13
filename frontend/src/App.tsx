@@ -349,13 +349,75 @@ function App() {
           </div>
         </section>
 
-        <section className="intro-section" id="quienes">
-          <p className="eyebrow">Crecer en comunidad</p>
-          <h2>Las buenas ideas merecen llegar más lejos.</h2>
-          <p>
-            Semillero de metas acerca a quienes quieren ayudar con proyectos locales que
-            necesitan apoyo para dar el siguiente paso.
-          </p>
+        <section className="weekly-section" id="quienes">
+          <div className="weekly-intro">
+            <p className="eyebrow">Quiénes somos</p>
+            <h2>
+              Sembramos amor, cultivamos oportunidades y acompañamos a cada niño a
+              descubrir todo lo que puede llegar a ser.
+            </h2>
+          </div>
+
+          <div className="weekly-content">
+            <div className="weekly-heading">
+              <div>
+                <p className="eyebrow">Una semana llena de posibilidades</p>
+                <h3>Qué hacemos cada semana</h3>
+              </div>
+            </div>
+
+            <div className="program-grid">
+              <article className="program-card">
+                <div className="program-card-top">
+                  <span className="program-icon program-icon-emotional" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 20s-7-4.4-9.2-8.3C.7 8.8 3.2 5 7 5c2 0 4 1.3 5 3 1-1.7 3-3 5-3 3.8 0 6.3 3.8 4.2 7.7C19 15.6 12 20 12 20z" />
+                      <path d="M3 21h5l3-2h5l5-4-1-2-5 2h-4" />
+                    </svg>
+                  </span>
+                  <span className="program-number">01 / BIENESTAR</span>
+                </div>
+                <h4>Acompañamiento emocional</h4>
+                <p>
+                  Creamos espacios seguros para expresar emociones, fortalecer la confianza
+                  y desarrollar habilidades socioemocionales desde la primera infancia.
+                </p>
+              </article>
+
+              <article className="program-card">
+                <div className="program-card-top">
+                  <span className="program-icon program-icon-exploration" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="4" r="2" />
+                      <path d="m9 8-3 2-2 5m5-7 3 2 3 1 2 4m-8-7-1 6 3 2 1 6m-4-8-4 5-1 3m10-8-1 5 3 3" />
+                    </svg>
+                  </span>
+                  <span className="program-number">02 / DESCUBRIMIENTO</span>
+                </div>
+                <h4>Exploración y curiosidad</h4>
+                <p>
+                  Jugamos, observamos y hacemos preguntas para descubrir el entorno. Cada
+                  experiencia se convierte en una oportunidad para aprender con curiosidad.
+                </p>
+              </article>
+
+              <article className="program-card">
+                <div className="program-card-top">
+                  <span className="program-icon program-icon-reading" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1m0-14c3-2 7-2 10-1v14c-3-1-7-1-10 1m0-14v14" />
+                    </svg>
+                  </span>
+                  <span className="program-number">03 / APRENDIZAJE</span>
+                </div>
+                <h4>Refuerzo escolar y lectura</h4>
+                <p>
+                  Biblioteca abierta y acompañamiento de tareas de lunes a jueves, con
+                  voluntarios que respetan el ritmo de cada niño.
+                </p>
+              </article>
+            </div>
+          </div>
         </section>
 
         <section className="campaign-section" id="campanas">
