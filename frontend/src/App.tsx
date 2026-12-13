@@ -301,11 +301,35 @@ function App() {
               <h1 id="hero-title">
                 En La Calera sembramos amor, curiosidad y <span>futuro, niño a niño.</span>
               </h1>
-              <p className="hero-description">
-                Conectamos personas con metas que transforman su comunidad, con
-                cada aporte protegido hasta que el objetivo se cumple.
-              </p>
             </div>
+            <ul className="hero-impact" aria-label="Nuestro impacto">
+              <li className="hero-impact-item">
+                <svg className="hero-impact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="9" cy="8" r="3" />
+                  <path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.2a3 3 0 0 1 0 5.6M18 14a5 5 0 0 1 3 4.6V20" />
+                </svg>
+                <div><strong>600</strong><span>Niños acompañados a hoy</span></div>
+              </li>
+              <li className="hero-impact-item">
+                <svg className="hero-impact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z" />
+                </svg>
+                <div><strong>90</strong><span>Familias en el programa</span></div>
+              </li>
+              <li className="hero-impact-item">
+                <svg className="hero-impact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 21s-7-4.4-9.2-8.3C.7 8.8 3.2 5 7 5c2 0 4 1.3 5 3 1-1.7 3-3 5-3 3.8 0 6.3 3.8 4.2 7.7C19 16.6 12 21 12 21z" />
+                </svg>
+                <div><strong>5</strong><span>Voluntarios activos</span></div>
+              </li>
+              <li className="hero-impact-item">
+                <svg className="hero-impact-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+                <div><strong>8</strong><span>Años sirviendo</span></div>
+              </li>
+            </ul>
             <div className="hero-actions">
               <div className="hero-buttons">
                 <a className="donate-button" href="#campanas">
