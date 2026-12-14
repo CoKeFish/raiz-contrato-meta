@@ -230,8 +230,7 @@ html:has(.thanks-dialog[open]) {
 .thanks-proof:focus-visible,
 .thanks-evidence:focus-visible,
 .thanks-files button:focus-visible,
-.donation-evidence-button:focus-visible,
-.donor-impact > button:focus-visible {
+.donation-evidence-button:focus-visible {
 	outline: 2px solid #2f8067;
 	outline-offset: 2px;
 }
@@ -247,37 +246,6 @@ html:has(.thanks-dialog[open]) {
 	text-decoration: underline;
 	text-underline-offset: 3px;
 	cursor: pointer;
-}
-
-/* Lo que ve quien busca su recibo en el libro público. */
-.donor-impact {
-	margin-top: 12px;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-
-.donor-impact > button {
-	min-height: 40px;
-	padding: 0 18px;
-	border: 0;
-	border-radius: 999px;
-	background: var(--orange);
-	color: #fff;
-	font-size: 13px;
-	font-weight: 700;
-	cursor: pointer;
-	transition: background 180ms ease;
-}
-
-.donor-impact > button:hover {
-	background: #ce6731;
-}
-
-.donor-impact-wait {
-	margin: 12px 0 0;
-	color: #436153;
-	font-size: 12px;
 }
 
 @media (max-width: 760px) {

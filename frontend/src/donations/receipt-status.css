@@ -1,0 +1,296 @@
+/* Resultado de buscar un recibo: el aporte arriba y, debajo, el camino de cada meta. */
+.receipt-status {
+	margin-top: 20px;
+	overflow: hidden;
+	border: 1px solid #cfe3d8;
+	border-radius: 16px;
+	background: #f6fbf8;
+	animation: receipt-status-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes receipt-status-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+.receipt-status-head {
+	padding: 22px 24px;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) minmax(0, 320px);
+	align-items: center;
+	gap: 16px;
+	background: #e2f3e9;
+}
+
+.receipt-status-check {
+	width: 46px;
+	height: 46px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: #12634f;
+}
+
+.receipt-status-check svg,
+.receipt-status-dot svg {
+	fill: none;
+	stroke: #fff;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.receipt-status-check svg {
+	width: 24px;
+	height: 24px;
+	stroke-width: 2.4;
+}
+
+.receipt-status-kicker {
+	margin: 0;
+	color: #12634f;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.receipt-status-amount {
+	margin: 4px 0 0;
+	color: var(--ink);
+	font-family: 'Fraunces', Georgia, serif;
+	font-size: 36px;
+	font-weight: 500;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.receipt-status-meta {
+	margin: 7px 0 0;
+	color: #436153;
+	font-size: 13px;
+}
+
+.receipt-status-campaign {
+	margin: 0;
+	padding-left: 18px;
+	border-left: 1px solid #bfdccb;
+	color: var(--ink);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.receipt-status-campaign span {
+	margin-bottom: 3px;
+	display: block;
+	color: #436153;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.receipt-status-goals {
+	margin: 0;
+	padding: 0 24px;
+	list-style: none;
+}
+
+.receipt-status-goals > li {
+	padding: 22px 0;
+	display: grid;
+	gap: 16px;
+}
+
+.receipt-status-goals > li + li {
+	border-top: 1px solid #dbe9e0;
+}
+
+.receipt-status-goal {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px 16px;
+}
+
+.receipt-status-goal h3 {
+	margin: 0;
+	color: var(--ink);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.receipt-status-goal span {
+	color: var(--muted);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Cuatro pasos unidos por una línea: lo ya hecho en verde, lo que falta en gris. */
+.receipt-status-steps {
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	list-style: none;
+}
+
+.receipt-status-steps li {
+	position: relative;
+	padding-right: 10px;
+	display: grid;
+	justify-items: start;
+	gap: 9px;
+	color: #7b8a84;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.receipt-status-steps li::before {
+	position: absolute;
+	top: 10px;
+	right: 0;
+	left: 22px;
+	height: 2px;
+	background: #d2ded6;
+	content: '';
+}
+
+.receipt-status-steps li:last-child::before {
+	display: none;
+}
+
+.receipt-status-steps li.is-done:has(+ li.is-done)::before {
+	background: #12634f;
+}
+
+.receipt-status-dot {
+	position: relative;
+	width: 22px;
+	height: 22px;
+	display: grid;
+	place-items: center;
+	border: 2px solid #c3d1c8;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.receipt-status-dot svg {
+	width: 14px;
+	height: 14px;
+	stroke-width: 3;
+}
+
+.receipt-status-steps li.is-done {
+	color: #2c4a40;
+}
+
+.receipt-status-steps li.is-done .receipt-status-dot {
+	border-color: #12634f;
+	background: #12634f;
+}
+
+.receipt-status-steps li[aria-current='step'] {
+	color: var(--ink);
+	font-weight: 700;
+}
+
+.receipt-status-steps li[aria-current='step'] .receipt-status-dot {
+	box-shadow: 0 0 0 4px rgba(18, 99, 79, 0.16);
+}
+
+.receipt-status-now {
+	max-width: 62ch;
+	margin: 0;
+	color: #3f5750;
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.receipt-status-action {
+	min-height: 44px;
+	padding: 0 20px;
+	display: inline-flex;
+	align-items: center;
+	justify-self: start;
+	gap: 14px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--orange);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 180ms ease, transform 180ms ease;
+}
+
+.receipt-status-action span {
+	font-size: 16px;
+}
+
+.receipt-status-action:hover {
+	background: #ce6731;
+	transform: translateY(-1px);
+}
+
+.receipt-status-links {
+	padding: 14px 24px 16px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 22px;
+	border-top: 1px solid #dbe9e0;
+}
+
+.receipt-status-links a {
+	color: #12634f;
+	font-size: 13px;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.receipt-status-action:focus-visible,
+.receipt-status-links a:focus-visible {
+	outline: 2px solid #2f8067;
+	outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+	.receipt-status-head {
+		padding: 18px;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	.receipt-status-campaign {
+		padding: 12px 0 0;
+		grid-column: 1 / -1;
+		border-top: 1px solid #bfdccb;
+		border-left: 0;
+	}
+
+	.receipt-status-amount {
+		font-size: 30px;
+	}
+
+	.receipt-status-goals {
+		padding: 0 18px;
+	}
+
+	.receipt-status-links {
+		padding: 14px 18px 16px;
+	}
+
+	.receipt-status-steps li {
+		font-size: 11px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.receipt-status {
+		animation: none;
+	}
+}

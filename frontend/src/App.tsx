@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ActiveCampaigns } from './donations/ActiveCampaigns.tsx'
 import { CampaignDonations } from './donations/CampaignDonations.tsx'
-import { DonorImpact } from './donations/DonorImpact.tsx'
+import { ReceiptStatus } from './donations/ReceiptStatus.tsx'
 
 type Screen = 'home' | 'login' | 'dashboard' | 'public-ledger'
 
@@ -775,28 +775,7 @@ function PublicLedgerScreen({ onBack }: { onBack: () => void }) {
 
           {receiptError && <p className="receipt-error" role="alert">{receiptError}</p>}
 
-          {verification && (
-            <div className="receipt-result" role="status">
-              <div className="receipt-pills">
-                <span className="receipt-found">Encontrado</span>
-                <span>{formatoCop(verification.aporte.montoCop)}</span>
-                <span>{verification.aporte.medio}</span>
-                {verification.destino.map((destino) => (
-                  <span key={destino.hito}>Hito {destino.hito + 1} · {nombreEstado(destino.estado)}</span>
-                ))}
-              </div>
-              <p className="receipt-campaign">{verification.campana.titulo}</p>
-              <div className="receipt-links">
-                <a href="#entradas">Libro <span aria-hidden="true">↘</span></a>
-                <a href="#salidas">Evidencia <span aria-hidden="true">↘</span></a>
-              </div>
-              <DonorImpact
-                campaignId={verification.campana.id}
-                milestones={verification.destino.map((destino) => destino.hito)}
-                amountCop={verification.aporte.montoCop}
-              />
-            </div>
-          )}
+          {verification && <ReceiptStatus receipt={verification} />}
         </section>
 
         <section className="ledger-section" id="entradas" aria-labelledby="entries-title">
