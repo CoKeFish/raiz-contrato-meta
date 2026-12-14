@@ -32,7 +32,8 @@ export type PublicCampaign = {
   meta: number
   recaudado: number
   copPorUsd: number
-  escrow: { enlace: string | null }
+  /** `escala`: fracción de cada USDC que esta campaña mueve de verdad en la red (ausente = todo). */
+  escrow: { enlace: string | null; escala?: number }
   hitos: PublicMilestone[]
 }
 

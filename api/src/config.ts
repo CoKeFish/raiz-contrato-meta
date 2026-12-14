@@ -24,6 +24,11 @@ export interface Config {
   correoRemitente: string;
   /** Sembrar campañas de prueba al arrancar con el escrow simulado. Se apaga con SEMILLA=no. */
   semilla: boolean;
+  /**
+   * Fracción de cada USDC que las campañas nuevas mueven de verdad en testnet (1 = todo).
+   * Con 0.01 el USDC de prueba de la cuenta puente rinde cien veces más ensayos.
+   */
+  escalaTestnet: number;
 }
 
 // Una variable vacía cuenta como no puesta, igual que en `.env.example`.
@@ -35,6 +40,10 @@ export function leerConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   const copPorUsd = Number(env.COP_POR_USD || 4000);
   if (!(copPorUsd > 0)) throw new Error("COP_POR_USD debe ser un número mayor que cero");
+  const escalaTestnet = Number(env.ESCALA_TESTNET || 1);
+  if (!(escalaTestnet > 0 && escalaTestnet <= 1)) {
+    throw new Error("ESCALA_TESTNET debe ser un número mayor que cero y máximo 1");
+  }
   return {
     puerto,
     datos: env.DATOS || fileURLToPath(new URL("../datos", import.meta.url)),
@@ -51,5 +60,6 @@ export function leerConfig(env: NodeJS.ProcessEnv = process.env): Config {
     // Remitente de pruebas de Resend: solo entrega a la cuenta dueña de la llave.
     correoRemitente: env.CORREO_REMITENTE || "Semillero de metas <onboarding@resend.dev>",
     semilla: env.SEMILLA !== "no",
+    escalaTestnet,
   };
 }

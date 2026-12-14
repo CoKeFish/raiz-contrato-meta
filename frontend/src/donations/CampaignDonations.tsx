@@ -92,6 +92,11 @@ function CampaignCard({ campaign, status, highlighted, onDonated, onOpenLedger }
             Contrato que guarda los aportes, en Stellar <span aria-hidden="true">↗</span>
           </a>
         )}
+        {campaign.escrow.enlace && campaign.escrow.escala !== undefined && campaign.escrow.escala < 1 && (
+          <p className="donation-scale">
+            En testnet cada USDC se mueve a escala: {formatUsdc(campaign.escrow.escala)} por cada USDC del aporte.
+          </p>
+        )}
       </div>
 
       <div className="donation-card-action">

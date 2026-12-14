@@ -37,6 +37,18 @@ adjunta; sin llave corre igual y solo deja de enviarlos.
 `CORREO_REMITENTE` es quién firma el correo y su dominio debe estar verificado en Resend. El
 remitente por defecto es el de pruebas de Resend, que solo entrega a la cuenta dueña de la llave.
 
+### Montos a escala en testnet
+
+El USDC de prueba es escaso: con el monto completo, la cuenta puente se queda sin saldo en dos o tres
+aportes. Con `ESCALA_TESTNET=0.01` cada campaña nueva mueve en la red una centésima de lo que dice
+el libro: un aporte de $ 20.000 (5 USDC) deposita 0,05 USDC, y un hito de 12,5 USDC libera 0,125.
+
+- Siguen siendo transacciones reales en Stellar testnet: el escrow se crea, recibe, anota la
+  evidencia y libera igual; solo cambia el tamaño de los montos.
+- El libro, la página y los correos hablan siempre en el monto completo. La escala de cada campaña
+  viaja en `escrow.escala`, y `GET /campanas/:id/cadena` la aplica al comparar con la red.
+- La escala queda fija al crear la campaña. Las que ya existían siguen moviendo el monto completo.
+
 ### Datos de prueba
 
 En modo simulado el servicio no arranca en blanco: la primera vez siembra tres campañas, cada una en

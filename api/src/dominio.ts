@@ -11,7 +11,11 @@ export interface Campana {
   descripcion: string;
   creada: string;
   hitos: Hito[];
-  escrow: { id: string; modo: Modo; tx: string | null };
+  /**
+   * `escala` es cuánto de cada USDC del libro se mueve de verdad en la red: 0.01 quiere decir que
+   * un aporte de 5 USDC deposita 0,05. Sin ese campo la campaña mueve el monto completo.
+   */
+  escrow: { id: string; modo: Modo; tx: string | null; escala?: number };
 }
 /** Parte de un aporte que cae en un hito. Un aporte grande puede repartirse en varios. */
 export interface Tramo { hito: number; monto: number }

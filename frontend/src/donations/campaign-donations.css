@@ -186,6 +186,14 @@
 	justify-self: start;
 }
 
+/* Aviso de que la red mueve una fracción del monto: va pegado al enlace del contrato. */
+.donation-scale {
+	margin: -10px 0 0;
+	color: var(--muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
 .donation-milestone-state a:focus-visible,
 .donation-contract:focus-visible,
 .donation-call .donate-button:focus-visible,

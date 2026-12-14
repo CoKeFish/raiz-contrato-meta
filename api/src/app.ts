@@ -64,6 +64,12 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
     }
   }
 
+  // En testnet una campaña puede mover solo una fracción de cada USDC (su `escala`), para que el
+  // USDC de prueba rinda muchos ensayos. El libro guarda siempre el monto completo.
+  const escalaDe = (campana: Campana) => campana.escrow.escala ?? 1;
+  const enRed = (monto: number, escala: number) => Math.round(monto * escala * 1e7) / 1e7;
+  const enLibro = (monto: number, escala: number) => Math.round((monto / escala) * 1e7) / 1e7;
+
   function buscar(id: string): Campana {
     const campana = base.campanas.find((x) => x.id === id);
     if (!campana) throw new Rechazo(404, "No existe esa campaña");
@@ -145,6 +151,8 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
     copPorUsd: config.copPorUsd,
     rampa: "simulada",
     correo: correo.modo,
+    // Fracción de cada USDC que las campañas nuevas mueven de verdad en la red.
+    escala: escrow.modo === "testnet" ? config.escalaTestnet : 1,
     medios: MEDIOS,
     acceso: config.claveFundacion || config.claveVerificador ? "con clave" : "abierto (demo)",
     ...(await escrow.informe()),
@@ -160,10 +168,13 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
     return enTurno(async () => {
       const datos = validarCampana(await cuerpo(c));
       const id = `c-${randomBytes(4).toString("hex")}`;
-      const creado = await escrow.crear({ id, ...datos });
+      const escala = escrow.modo === "testnet" ? config.escalaTestnet : 1;
+      const creado = await escrow.crear({
+        id, ...datos, hitos: datos.hitos.map((h) => ({ ...h, monto: enRed(h.monto, escala) })),
+      });
       const campana: Campana = {
         id, ...datos, creada: new Date().toISOString(),
-        escrow: { id: creado.id, modo: escrow.modo, tx: creado.tx },
+        escrow: { id: creado.id, modo: escrow.modo, tx: creado.tx, ...(escala === 1 ? {} : { escala }) },
       };
       base.campanas.push(campana);
       almacen.guardar();
@@ -205,9 +216,13 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
     const lectura = await escrow.leer(campana.escrow.id);
     if (!lectura) return c.json({ modo: escrow.modo, enCadena: null, coincide: null });
     const r = resumen(campana, base);
-    const coincide = Math.abs(lectura.saldo - r.retenido) < 0.005 &&
+    const escala = escalaDe(campana);
+    // El saldo de la red se lleva a la medida del libro antes de comparar.
+    const coincide = Math.abs(enLibro(lectura.saldo, escala) - r.retenido) < 0.005 &&
       r.hitos.every((h, i) => Boolean(h.liberacion) === Boolean(lectura.hitos[i]?.liberado));
-    return c.json({ modo: escrow.modo, enCadena: lectura, libro: { retenido: r.retenido, liberado: r.liberado }, coincide });
+    return c.json({
+      modo: escrow.modo, escala, enCadena: lectura, libro: { retenido: r.retenido, liberado: r.liberado }, coincide,
+    });
   });
 
   /** Lo más que viaja adjunto en un correo de gracias; la evidencia que no quepa queda nombrada. */
@@ -258,7 +273,7 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
       const yaRecaudado = sumar(base.aportes.filter((a) => a.campana === campana.id).map((a) => a.monto));
       const reparto = repartir(campana.hitos, yaRecaudado, monto);
       const cobro = cobrar(e.medio, enPesos ? (e.montoCop as number) : Math.round(monto * config.copPorUsd));
-      const { tx } = await escrow.depositar(campana.escrow.id, monto);
+      const { tx } = await escrow.depositar(campana.escrow.id, enRed(monto, escalaDe(campana)));
       const recibo = nuevoRecibo(cobro.referencia);
       const aporte: Aporte = {
         compromiso: recibo.compromiso, campana: campana.id, monto, montoCop: cobro.montoCop,
@@ -363,9 +378,11 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
       if (hito.estado !== "en_revision") {
         throw new Rechazo(409, "Solo se aprueba un hito financiado y con evidencia");
       }
-      const r = await escrow.aprobarYLiberar(campana.escrow.id, hito.n, hito.monto);
+      const escala = escalaDe(campana);
+      const r = await escrow.aprobarYLiberar(campana.escrow.id, hito.n, enRed(hito.monto, escala));
       base.liberaciones.push({
-        campana: campana.id, hito: hito.n, monto: hito.monto, recibido: r.recibido,
+        campana: campana.id, hito: hito.n, monto: hito.monto,
+        recibido: r.recibido === null ? null : enLibro(r.recibido, escala),
         fecha: new Date().toISOString(), txAprobacion: r.txAprobacion, txLiberacion: r.txLiberacion,
       });
       almacen.guardar();
