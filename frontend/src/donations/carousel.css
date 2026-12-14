@@ -6,9 +6,10 @@
 
 .hero-carousel {
 	width: min(376px, calc(100% - 36px));
-	margin: 0 clamp(18px, 4.8vw, 70px) 48px 0;
+	/* Centrado en lo que se ve de la foto: el margen de arriba es el alto de la barra del menú. */
+	margin: 78px clamp(18px, 4.8vw, 70px) 0 0;
 	padding: 22px 22px 18px;
-	align-self: flex-end;
+	align-self: center;
 	display: grid;
 	gap: 16px;
 	border-radius: 22px;
