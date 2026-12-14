@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ActiveCampaigns } from './donations/ActiveCampaigns.tsx'
 import { CampaignDonations } from './donations/CampaignDonations.tsx'
+import { DonorImpact } from './donations/DonorImpact.tsx'
 
 type Screen = 'home' | 'login' | 'dashboard' | 'public-ledger'
 
@@ -789,6 +790,11 @@ function PublicLedgerScreen({ onBack }: { onBack: () => void }) {
                 <a href="#entradas">Libro <span aria-hidden="true">↘</span></a>
                 <a href="#salidas">Evidencia <span aria-hidden="true">↘</span></a>
               </div>
+              <DonorImpact
+                campaignId={verification.campana.id}
+                milestones={verification.destino.map((destino) => destino.hito)}
+                amountCop={verification.aporte.montoCop}
+              />
             </div>
           )}
         </section>
