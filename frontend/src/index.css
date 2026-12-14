@@ -1520,6 +1520,41 @@ a {
 		line-height: 1.55;
 	}
 
+	.auth-error {
+		margin: 4px 0 0;
+		color: #9c3b24;
+		font-size: 13px;
+		line-height: 1.45;
+	}
+
+	.auth-error code {
+		font-size: 12px;
+	}
+
+	.auth-submit:disabled,
+	.auth-link:disabled {
+		cursor: progress;
+		opacity: 0.72;
+		transform: none;
+	}
+
+	.auth-link {
+		justify-self: start;
+		width: fit-content;
+		margin-top: 4px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--green);
+		font-size: 13px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.auth-link:hover {
+		color: #16342d;
+	}
+
 	.auth-layout-success {
 		width: min(700px, 100%);
 		min-height: 450px;
@@ -2498,6 +2533,27 @@ a {
 	gap: 12px;
 	padding: 14px 8px 0;
 	border-top: 1px solid #f0e7df;
+}
+
+.stellar-account {
+	display: grid;
+	gap: 4px;
+	padding: 0 4px;
+}
+
+.stellar-account span {
+	color: #9c6a4e;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.stellar-account strong {
+	color: var(--ink);
+	font-size: 12px;
+	font-weight: 700;
+	overflow-wrap: anywhere;
 }
 
 .demo-badge {

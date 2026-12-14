@@ -1,72 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { LoginScreen } from './auth/LoginScreen.tsx'
+import { acortarDireccion, useSesionStellar } from './auth/sesion.ts'
 import { ActiveCampaigns } from './donations/ActiveCampaigns.tsx'
 import { CampaignDonations } from './donations/CampaignDonations.tsx'
 import { ReceiptStatus } from './donations/ReceiptStatus.tsx'
 
 type Screen = 'home' | 'login' | 'dashboard' | 'public-ledger'
-
-function LoginScreen({
-  onBack,
-  onSubmit,
-}: {
-  onBack: () => void
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void
-}) {
-  return (
-    <main className="auth-screen" aria-labelledby="login-title">
-      <section className="auth-layout">
-        <aside className="auth-aside">
-          <a className="auth-brand" href="#inicio" onClick={onBack}>
-            <img src="/semillero.png" alt="" aria-hidden="true" />
-            <span>Semillero de metas</span>
-          </a>
-          <div>
-            <p className="auth-eyebrow">Aportes con propósito</p>
-            <h1>Las metas que nos unen.</h1>
-            <p>Entra para acompañar proyectos que hacen crecer a la comunidad.</p>
-          </div>
-          <span className="auth-aside-mark" aria-hidden="true">S.</span>
-        </aside>
-
-        <div className="auth-content">
-          <button className="auth-back" type="button" onClick={onBack}>
-            <span aria-hidden="true">←</span> Volver al inicio
-          </button>
-          <div className="auth-form-wrap">
-            <p className="auth-eyebrow">Bienvenido de vuelta</p>
-            <h2 id="login-title">Inicia sesión</h2>
-            <p className="auth-intro">Ingresa tus datos para continuar.</p>
-            <form className="auth-form" onSubmit={onSubmit}>
-              <label htmlFor="login-email">Correo electrónico</label>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                autoComplete="username"
-                placeholder="nombre@correo.com"
-                required
-              />
-              <label htmlFor="login-password">Contraseña</label>
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                minLength={8}
-                placeholder="Mínimo 8 caracteres"
-                required
-              />
-              <button className="auth-submit" type="submit">Entrar</button>
-            </form>
-            <p className="auth-note">
-              Acceso de demostración: las credenciales todavía no se validan con un servicio.
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
-  )
-}
 
 type DashboardMilestone = {
   n: number
@@ -366,6 +305,7 @@ function EvidenceUploadForm({
 }
 
 function Dashboard({ onExit }: { onExit: () => void }) {
+  const sesion = useSesionStellar()
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -445,8 +385,20 @@ function Dashboard({ onExit }: { onExit: () => void }) {
           </a>
         </nav>
         <div className="dashboard-sidebar-footer">
+          <div className="stellar-account">
+            <span>Cuenta Stellar</span>
+            <strong title={sesion.direccion ?? undefined}>
+              {sesion.direccion ? acortarDireccion(sesion.direccion) : 'Sin cuenta'}
+            </strong>
+          </div>
           <span className="demo-badge">Modo demostración</span>
-          <button type="button" className="logout-button" onClick={onExit}>
+          <button
+            type="button"
+            className="logout-button"
+            onClick={() => {
+              void sesion.salir().finally(onExit)
+            }}
+          >
             Salir
           </button>
         </div>
@@ -851,14 +803,10 @@ function PublicLedgerScreen({ onBack }: { onBack: () => void }) {
 
 function App() {
   const [screen, setScreen] = useState<Screen>('home')
-
-  function handleLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setScreen('dashboard')
-  }
+  const sesion = useSesionStellar()
 
   if (screen === 'login') {
-    return <LoginScreen onBack={() => setScreen('home')} onSubmit={handleLogin} />
+    return <LoginScreen onBack={() => setScreen('home')} onEnter={() => setScreen('dashboard')} />
   }
 
   if (screen === 'dashboard') {
@@ -890,8 +838,12 @@ function App() {
           </a>
           <a href="#contacto">Contacto</a>
         </nav>
-        <button className="login-button" type="button" onClick={() => setScreen('login')}>
-          Entrar
+        <button
+          className="login-button"
+          type="button"
+          onClick={() => setScreen(sesion.autenticado && sesion.direccion ? 'dashboard' : 'login')}
+        >
+          {sesion.direccion ? 'Panel' : 'Entrar'}
         </button>
       </header>
 
