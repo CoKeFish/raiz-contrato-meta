@@ -1066,12 +1066,45 @@ function App() {
       </main>
 
       <footer id="contacto" className="site-footer">
-        <a className="brand" href="#inicio">
-          <img src="/semillero.png" alt="" aria-hidden="true" />
-          <span>Semillero de metas</span>
-        </a>
-        <p>Las metas que nos unen.</p>
-        <a href="#campanas">Hablemos de tu iniciativa <span aria-hidden="true">↗</span></a>
+        <div className="footer-content">
+          <div className="footer-identity">
+            <a className="brand footer-brand" href="#inicio">
+              <img src="/semillero.png" alt="" aria-hidden="true" />
+              <span>Semillero de metas</span>
+            </a>
+            <p>Aportes con propósito, metas claras y resultados que crecen en comunidad.</p>
+          </div>
+          <nav className="footer-links" aria-label="Fundación">
+            <h2>FUNDACIÓN</h2>
+            <a href="#quienes">Quiénes somos</a>
+            <a href="#quienes">Qué hacemos</a>
+            <a href="#quienes">La Calera, Cundinamarca</a>
+          </nav>
+          <nav className="footer-links" aria-label="Participa">
+            <h2>PARTICIPA</h2>
+            <a href="#campanas">Conoce las campañas</a>
+            <a href="#campanas">Aporta a una meta</a>
+          </nav>
+          <nav className="footer-links" aria-label="Transparencia">
+            <h2>TRANSPARENCIA</h2>
+            <a href="#transparencia">Cómo protegemos tu aporte</a>
+            <a
+              href="#libro-publico"
+              onClick={(event) => {
+                event.preventDefault()
+                setScreen('public-ledger')
+              }}
+            >
+              Consultar libro público
+            </a>
+          </nav>
+        </div>
+        <div className="footer-wordmark" aria-hidden="true">
+          <span>SEMILLERO</span><span>DE METAS</span>
+        </div>
+        <div className="footer-bottom">
+          <span>Fundación Semillas de Amor</span>
+        </div>
       </footer>
     </div>
   )
