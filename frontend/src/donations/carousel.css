@@ -18,6 +18,12 @@
 	box-shadow: 0 18px 44px rgba(10, 26, 23, 0.3);
 }
 
+/* Con el carrusel a la vista, el donar de la portada es el suyo: el otro botón se oculta.
+   Si no hay campañas activas no hay carrusel, y ese botón vuelve a salir. */
+.hero:has(.hero-carousel) .hero-buttons .donate-button {
+	display: none;
+}
+
 .hero-carousel-top {
 	display: flex;
 	align-items: center;
