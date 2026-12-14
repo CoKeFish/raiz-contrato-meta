@@ -111,12 +111,14 @@
 	background: #e4ece5;
 }
 
+/* El relleno ocupa toda la pista y se corre a la izquierda lo que falta: moverlo no recalcula la página. */
 .donation-progress-track span {
+	width: 100%;
 	height: 100%;
 	display: block;
 	border-radius: 999px;
 	background: #12634f;
-	transition: width 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+	transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .donation-milestones {

@@ -56,7 +56,7 @@ function CampaignCard({ campaign, status, highlighted, onDonated, onOpenLedger }
             aria-valuemax={100}
             aria-valuenow={progress}
           >
-            <span style={{ width: `${progress}%` }} />
+            <span style={{ transform: `translateX(${progress - 100}%)` }} />
           </div>
         </div>
 
