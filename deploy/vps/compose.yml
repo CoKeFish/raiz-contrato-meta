@@ -1,0 +1,36 @@
+# Servicio de campañas en el VPS, detrás del Traefik de Coolify. Lo levanta `up.sh`, que trae los
+# secretos de Doppler: aquí solo se nombran, sin valor, para que pasen del entorno al contenedor.
+name: raiz
+
+networks:
+  coolify:
+    external: true
+
+services:
+  api:
+    build: ../../api
+    restart: unless-stopped
+    environment:
+      ESCROW: testnet
+      # Cada USDC del libro mueve una centésima en la red: el USDC de prueba rinde cien veces más.
+      ESCALA_TESTNET: "0.01"
+      URL_PUBLICA: https://${RAIZ_API_HOST:-raiz-api.suchima.com}
+      URL_WEB: ${RAIZ_URL_WEB:-https://semillero-de-metas.vercel.app}
+      CORREO_REMITENTE: "Semillero de metas <no-reply@suchima.com>"
+      TRUSTLESS_WORK_API_KEY:
+      RESEND_API_KEY:
+    volumes:
+      - ${RAIZ_DATOS:-/opt/raiz/datos}:/datos
+    networks: [coolify]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: coolify
+      traefik.http.middlewares.raiz-api-https.redirectscheme.scheme: https
+      traefik.http.routers.raiz-api-http.entrypoints: http
+      traefik.http.routers.raiz-api-http.middlewares: raiz-api-https
+      traefik.http.routers.raiz-api-http.rule: Host(`${RAIZ_API_HOST:-raiz-api.suchima.com}`)
+      traefik.http.routers.raiz-api.entrypoints: https
+      traefik.http.routers.raiz-api.rule: Host(`${RAIZ_API_HOST:-raiz-api.suchima.com}`)
+      traefik.http.routers.raiz-api.tls: "true"
+      traefik.http.routers.raiz-api.tls.certresolver: letsencrypt
+      traefik.http.services.raiz-api.loadbalancer.server.port: "4010"

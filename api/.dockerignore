@@ -1,0 +1,7 @@
+node_modules
+datos
+test
+scripts
+.env
+.env.*
+*.md
