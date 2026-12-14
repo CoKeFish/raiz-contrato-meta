@@ -471,8 +471,7 @@ a {
 	}
 }
 
-.campaign-section h2,
-.transparency-section h2 {
+.campaign-section h2 {
 	max-width: 730px;
 	margin: 0;
 	color: var(--ink);
@@ -498,8 +497,7 @@ a {
 	max-width: 570px;
 }
 
-.campaign-section > p,
-.transparency-section > div > p:last-child {
+.campaign-section > p {
 	max-width: 430px;
 	margin: 18px 0 0;
 	color: var(--muted);
@@ -507,28 +505,8 @@ a {
 	line-height: 1.75;
 }
 
-.transparency-section {
-	padding: 90px 8%;
-	display: grid;
-	grid-template-columns: 110px 1fr;
-	gap: 35px;
-	align-items: start;
-	scroll-margin-top: 40px;
-}
-
-.transparency-mark {
-	color: var(--orange);
-	font-family: 'Fraunces', Georgia, serif;
-	font-size: 64px;
-	line-height: 1;
-}
-
-.transparency-section h2 {
-	max-width: 650px;
-}
-
 .site-footer {
-	margin: 0 calc(clamp(20px, 5vw, 76px) * -1);
+	margin: 0;
 	padding: 34px clamp(20px, 9vw, 138px) 20px;
 	overflow: hidden;
 	background: #f3eae6;
@@ -558,6 +536,7 @@ a {
 }
 
 .footer-brand {
+	color: #172f2c;
 	font-size: 26px;
 }
 
@@ -602,7 +581,7 @@ a {
 	flex-direction: column;
 	justify-content: center;
 	gap: 0;
-	color: #b7c9be;
+	color: #bcbcbc;
 	font-family: 'Fraunces', Georgia, serif;
 	font-weight: 600;
 	letter-spacing: 0;
@@ -888,8 +867,7 @@ a {
 		margin-top: 20px;
 	}
 
-	.campaign-section h2,
-	.transparency-section h2 {
+	.campaign-section h2 {
 		font-size: 36px;
 	}
 
@@ -900,24 +878,13 @@ a {
 		gap: 8px;
 	}
 
-	.campaign-section > p,
-	.transparency-section > div > p:last-child {
+	.campaign-section > p {
 		margin-top: 12px;
 		font-size: 14px;
 	}
 
-	.transparency-section {
-		padding: 65px 4px;
-		grid-template-columns: 1fr;
-		gap: 17px;
-	}
-
-	.transparency-mark {
-		font-size: 44px;
-	}
-
 	.site-footer {
-		margin: 0 -18px;
+		margin: 0;
 		padding: 28px 22px 16px;
 	}
 

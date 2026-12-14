@@ -900,7 +900,15 @@ function App() {
         <nav aria-label="Navegacion principal" className="main-nav">
           <a href="#quienes">Quiénes somos</a>
           <a href="#campanas">Campañas</a>
-          <a href="#transparencia">Transparencia</a>
+          <a
+            href="#libro-publico"
+            onClick={(event) => {
+              event.preventDefault()
+              setScreen('public-ledger')
+            }}
+          >
+            Transparencia
+          </a>
           <a href="#contacto">Contacto</a>
         </nav>
         <button className="login-button" type="button" onClick={() => setScreen('login')}>
@@ -1052,17 +1060,6 @@ function App() {
 
         <CampaignDonations onOpenLedger={() => setScreen('public-ledger')} />
 
-        <section className="transparency-section" id="transparencia">
-          <span className="transparency-mark" aria-hidden="true">01</span>
-          <div>
-            <p className="eyebrow">Transparencia desde el inicio</p>
-            <h2>El aporte se libera cuando la meta se cumple.</h2>
-            <p>
-              Si el objetivo no se alcanza, las contribuciones regresan a sus
-              colaboradores. Así, cada persona sabe cómo se protege su apoyo.
-            </p>
-          </div>
-        </section>
       </main>
 
       <footer id="contacto" className="site-footer">
@@ -1087,7 +1084,6 @@ function App() {
           </nav>
           <nav className="footer-links" aria-label="Transparencia">
             <h2>TRANSPARENCIA</h2>
-            <a href="#transparencia">Cómo protegemos tu aporte</a>
             <a
               href="#libro-publico"
               onClick={(event) => {
