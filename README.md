@@ -33,6 +33,7 @@ Todo corre en testnet, sin dinero real y sin datos de niños ni de pacientes.
 |---|---|---|
 | Página | <https://semillero-de-metas.vercel.app> | Vercel, como sitio estático |
 | Servicio | <https://raiz-api.suchima.com> | VPS, en Docker detrás de Traefik |
+| Video de la demo | <https://raiz-api.suchima.com/video> | VPS, junto al servicio |
 
 El servicio publicado corre en **testnet** y a escala 1:100 (`ESCALA_TESTNET=0.01`): cada aporte hace
 una transacción real en Stellar testnet, pero mueve una centésima del monto, así que se puede probar
