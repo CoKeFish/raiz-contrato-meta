@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { ActiveCampaigns } from './donations/ActiveCampaigns.tsx'
 import { CampaignDonations } from './donations/CampaignDonations.tsx'
 
 type Screen = 'home' | 'login' | 'dashboard' | 'public-ledger'
@@ -958,6 +959,7 @@ function App() {
               <p>Tu aporte impulsa una meta concreta.</p>
             </div>
           </div>
+          <ActiveCampaigns />
         </section>
 
         <section className="weekly-section" id="quienes">

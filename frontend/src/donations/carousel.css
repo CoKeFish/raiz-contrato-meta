@@ -1,0 +1,246 @@
+/* El carrusel va a la derecha de la portada; si no cabe junto al texto, baja a su propia fila. */
+.hero:has(.hero-carousel) {
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+
+.hero-carousel {
+	width: min(376px, calc(100% - 36px));
+	margin: 0 clamp(18px, 4.8vw, 70px) 48px 0;
+	padding: 22px 22px 18px;
+	align-self: flex-end;
+	display: grid;
+	gap: 16px;
+	border-radius: 22px;
+	background: rgba(255, 255, 255, 0.97);
+	color: var(--ink);
+	box-shadow: 0 18px 44px rgba(10, 26, 23, 0.3);
+}
+
+.hero-carousel-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.hero-carousel-kicker {
+	color: #c8642c;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.hero-carousel-count {
+	color: var(--muted);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.hero-carousel-slide {
+	display: grid;
+	gap: 10px;
+	animation: hero-carousel-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes hero-carousel-in {
+	from {
+		opacity: 0;
+		transform: translateX(10px);
+	}
+}
+
+.hero-carousel h2 {
+	margin: 0;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	color: var(--ink);
+	font-family: 'Fraunces', Georgia, serif;
+	font-size: 23px;
+	font-weight: 500;
+	line-height: 1.18;
+}
+
+/* Con varias campañas, dos renglones siempre: así la tarjeta no cambia de alto al pasar. */
+.hero-carousel.has-many h2 {
+	min-height: 2.36em;
+}
+
+.hero-carousel-next {
+	margin: -4px 0 4px;
+	overflow: hidden;
+	color: var(--muted);
+	font-size: 13px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hero-carousel-progress {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	color: var(--muted);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.hero-carousel-progress strong {
+	color: var(--green);
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.hero-carousel-track {
+	height: 8px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: #e4ece5;
+}
+
+.hero-carousel-track span {
+	height: 100%;
+	display: block;
+	border-radius: 999px;
+	background: #12634f;
+}
+
+.hero-carousel-missing {
+	margin: 0;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.hero-carousel-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.hero-carousel-donate {
+	min-height: 46px;
+	padding: 0 22px;
+	display: inline-flex;
+	align-items: center;
+	gap: 20px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--orange);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 180ms ease, transform 180ms ease;
+}
+
+.hero-carousel-donate span {
+	font-size: 17px;
+}
+
+.hero-carousel-donate:hover {
+	background: #ce6731;
+	transform: translateY(-1px);
+}
+
+.hero-carousel-nav {
+	display: flex;
+	gap: 8px;
+}
+
+.hero-carousel-nav button {
+	width: 40px;
+	height: 40px;
+	display: grid;
+	place-items: center;
+	border: 1px solid #c7d2c9;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--ink);
+	cursor: pointer;
+	transition: background 160ms ease;
+}
+
+.hero-carousel-nav button:hover {
+	background: #f0f3ed;
+}
+
+.hero-carousel-nav svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+.hero-carousel-dots {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+/* El punto se ve pequeño, pero el botón que lo contiene mide lo que un dedo necesita. */
+.hero-carousel-dots button {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	display: grid;
+	place-items: center;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.hero-carousel-dots button::before {
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: #c7d2c9;
+	content: '';
+	transition: background 220ms ease;
+}
+
+.hero-carousel-dots button.is-current::before {
+	width: 22px;
+	background: #12634f;
+}
+
+.hero-carousel-donate:focus-visible,
+.hero-carousel-nav button:focus-visible,
+.hero-carousel-dots button:focus-visible {
+	outline: 2px solid #2f8067;
+	outline-offset: 2px;
+}
+
+/* Sin espacio a la derecha, el carrusel queda debajo del texto y alineado con él. */
+@media (max-width: 1290px) {
+	.hero-carousel {
+		margin: -12px auto 40px 70px;
+	}
+}
+
+@media (max-width: 900px) {
+	.hero-carousel {
+		margin-left: 46px;
+	}
+}
+
+@media (max-width: 680px) {
+	.hero-carousel {
+		width: calc(100% - 50px);
+		margin: -10px 25px 30px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero-carousel-slide {
+		animation: none;
+	}
+}
