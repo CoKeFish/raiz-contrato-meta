@@ -5,13 +5,24 @@ export const API_URL =
 
 export type MilestoneState = 'pendiente' | 'recaudando' | 'financiado' | 'en_revision' | 'liberado'
 
+/** Archivo con el que la fundación demuestra una meta: factura, foto o PDF. */
+export type PublicEvidence = {
+  sha256: string
+  nombre: string
+  tipo: string
+  nota: string
+  fecha: string
+  url: string
+}
+
 export type PublicMilestone = {
   n: number
   titulo: string
   monto: number
   cubierto: number
   estado: MilestoneState
-  liberacion: { enlaceLiberacion: string | null } | null
+  evidencias: PublicEvidence[]
+  liberacion: { monto: number; fecha: string; enlaceLiberacion: string | null } | null
 }
 
 export type PublicCampaign = {
@@ -42,7 +53,7 @@ export type DonationReceipt = {
 
 export const SHARE_NETWORKS = ['whatsapp', 'x', 'facebook', 'telegram', 'linkedin', 'correo'] as const
 export type ShareNetwork = (typeof SHARE_NETWORKS)[number]
-export type ShareMoment = 'campana' | 'aporte'
+export type ShareMoment = 'campana' | 'aporte' | 'hito'
 export type ShareLinks = { titulo: string; texto: string; url: string; redes: Record<ShareNetwork, string> }
 
 /** Un rechazo del servicio, con el mensaje que ya viene listo para mostrar. */
@@ -71,6 +82,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getCampaigns = (signal?: AbortSignal) => request<PublicCampaign[]>('/campanas', { signal })
 
+export const getCampaign = (campaignId: string, signal?: AbortSignal) =>
+  request<PublicCampaign>(`/campanas/${campaignId}`, { signal })
+
 export const getStatus = (signal?: AbortSignal) => request<ServiceStatus>('/estado', { signal })
 
 /** El correo es opcional: el servicio lo usa para enviar el recibo y no lo guarda. */
@@ -88,8 +102,10 @@ export function campaignPageUrl(campaignId: string) {
   return `${origin}${pathname}?campana=${encodeURIComponent(campaignId)}#campanas`
 }
 
-export function getShareLinks(campaignId: string, moment: ShareMoment, signal?: AbortSignal) {
+/** Con el momento "hito" hay que decir cuál meta se liberó: el mensaje la nombra. */
+export function getShareLinks(campaignId: string, moment: ShareMoment, signal?: AbortSignal, milestone?: number) {
   const query = new URLSearchParams({ momento: moment, url: campaignPageUrl(campaignId) })
+  if (moment === 'hito' && milestone !== undefined) query.set('hito', String(milestone))
   return request<ShareLinks>(`/campanas/${campaignId}/compartir?${query}`, { signal })
 }
 
@@ -98,6 +114,8 @@ const number = (value: number, decimals: number) =>
 
 export const formatCop = (amount: number) => `$ ${number(amount, 0)}`
 export const formatUsdc = (amount: number) => `${number(amount, 2)} USDC`
+export const formatDate = (iso: string) =>
+  new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso))
 
 export const METHOD_NAMES: Record<string, string> = {
   pse: 'PSE', nequi: 'Nequi', tarjeta: 'Tarjeta', efectivo: 'Efectivo',

@@ -1,0 +1,305 @@
+/* El reinicio de estilos quita el margen que centra un <dialog>: aquí se lo devuelve. */
+.thanks-dialog {
+	width: min(940px, calc(100vw - 32px));
+	max-height: calc(100dvh - 32px);
+	margin: auto;
+	padding: 0;
+	overflow: auto;
+	border: 0;
+	border-radius: 22px;
+	background: #fff;
+	color: var(--ink);
+	box-shadow: 0 30px 80px rgba(10, 26, 23, 0.35);
+	animation: thanks-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.thanks-dialog::backdrop {
+	background: rgba(14, 33, 30, 0.64);
+	backdrop-filter: blur(3px);
+}
+
+html:has(.thanks-dialog[open]) {
+	overflow: hidden;
+}
+
+@keyframes thanks-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(0.985);
+	}
+}
+
+.thanks-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.thanks-media {
+	padding: 24px;
+	display: grid;
+	align-content: start;
+	gap: 14px;
+	background: #eef2ec;
+}
+
+.thanks-evidence {
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	display: block;
+	border: 1px solid #dbe3db;
+	border-radius: 14px;
+	background: #fff;
+}
+
+.thanks-evidence img {
+	width: 100%;
+	height: 100%;
+	display: block;
+	object-fit: contain;
+}
+
+.thanks-evidence-file {
+	height: 100%;
+	padding: 24px;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 8px;
+	color: var(--muted);
+	font-size: 13px;
+	text-align: center;
+}
+
+.thanks-evidence-file svg {
+	width: 46px;
+	height: 46px;
+	fill: none;
+	stroke: #12634f;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.5;
+}
+
+.thanks-evidence-file strong {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	color: var(--ink);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.thanks-evidence-file span {
+	color: #12634f;
+	font-weight: 700;
+}
+
+.thanks-note {
+	margin: 0;
+	color: #3f5750;
+	font-family: 'Fraunces', Georgia, serif;
+	font-size: 17px;
+	line-height: 1.4;
+}
+
+.thanks-files {
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	list-style: none;
+}
+
+.thanks-files button {
+	min-height: 32px;
+	padding: 0 12px;
+	border: 1px solid #c7d2c9;
+	border-radius: 999px;
+	background: #fff;
+	color: var(--ink);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.thanks-files button.is-selected {
+	border-color: #12634f;
+	background: #12634f;
+	color: #fff;
+}
+
+.thanks-message {
+	padding: 36px 36px 28px;
+	display: grid;
+	align-content: start;
+	gap: 16px;
+}
+
+.thanks-kicker {
+	margin: 0;
+	color: #c8642c;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.thanks-message h2 {
+	margin: 0;
+	color: var(--ink);
+	font-family: 'Fraunces', Georgia, serif;
+	font-size: 40px;
+	font-weight: 500;
+	line-height: 1.04;
+	text-wrap: balance;
+}
+
+.thanks-lead {
+	max-width: 44ch;
+	margin: 0;
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+.thanks-facts {
+	margin: 4px 0 0;
+	display: grid;
+	border-top: 1px solid #e4e9e3;
+}
+
+.thanks-facts > div {
+	padding: 11px 0;
+	display: grid;
+	grid-template-columns: 92px minmax(0, 1fr);
+	gap: 12px;
+	border-bottom: 1px solid #e4e9e3;
+}
+
+.thanks-facts dt {
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.thanks-facts dd {
+	margin: 0;
+	color: var(--ink);
+	font-size: 14px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.thanks-facts small {
+	margin-top: 2px;
+	display: block;
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.thanks-proof {
+	justify-self: start;
+	color: #12634f;
+	font-size: 13px;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.thanks-close {
+	min-height: 44px;
+	margin-top: 4px;
+	padding: 0 22px;
+	justify-self: end;
+	border: 1px solid #bfc9c1;
+	border-radius: 999px;
+	background: #fff;
+	color: var(--ink);
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 160ms ease;
+}
+
+.thanks-close:hover {
+	background: #f0f3ed;
+}
+
+.thanks-close:focus-visible,
+.thanks-proof:focus-visible,
+.thanks-evidence:focus-visible,
+.thanks-files button:focus-visible,
+.donation-evidence-button:focus-visible,
+.donor-impact > button:focus-visible {
+	outline: 2px solid #2f8067;
+	outline-offset: 2px;
+}
+
+/* Botón "Ver evidencia" de cada meta, en la tarjeta de la campaña. */
+.donation-evidence-button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #12634f;
+	font-size: 12px;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+/* Lo que ve quien busca su recibo en el libro público. */
+.donor-impact {
+	margin-top: 12px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.donor-impact > button {
+	min-height: 40px;
+	padding: 0 18px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--orange);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 180ms ease;
+}
+
+.donor-impact > button:hover {
+	background: #ce6731;
+}
+
+.donor-impact-wait {
+	margin: 12px 0 0;
+	color: #436153;
+	font-size: 12px;
+}
+
+@media (max-width: 760px) {
+	.thanks-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.thanks-media {
+		padding: 16px;
+	}
+
+	.thanks-message {
+		padding: 24px 20px 20px;
+	}
+
+	.thanks-message h2 {
+		font-size: 31px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.thanks-dialog {
+		animation: none;
+	}
+}

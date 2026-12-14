@@ -30,21 +30,23 @@ const NETWORKS: Record<ShareNetwork, { name: string; icon: ReactNode }> = {
 }
 
 /** Botones para compartir una campaña. El mensaje y los enlaces los arma el servicio. */
-export function ShareButtons({ campaignId, moment, label }: {
+export function ShareButtons({ campaignId, moment, label, milestone }: {
   campaignId: string
   moment: ShareMoment
   label: string
+  /** Solo para el momento "hito": el número de la meta liberada. */
+  milestone?: number
 }) {
   const [links, setLinks] = useState<ShareLinks | null>(null)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
-    getShareLinks(campaignId, moment, controller.signal)
+    getShareLinks(campaignId, moment, controller.signal, milestone)
       .then(setLinks)
       .catch(() => { /* Sin enlaces no hay botones: compartir nunca estorba el resto de la página. */ })
     return () => controller.abort()
-  }, [campaignId, moment])
+  }, [campaignId, moment, milestone])
 
   useEffect(() => {
     if (!copied) return

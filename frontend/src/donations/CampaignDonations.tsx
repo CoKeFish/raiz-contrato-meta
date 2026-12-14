@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   STATE_NAMES, formatUsdc, getCampaigns, getStatus,
-  type PublicCampaign, type ServiceStatus,
+  type PublicCampaign, type PublicMilestone, type ServiceStatus,
 } from './api.ts'
 import { DonateForm } from './DonateForm.tsx'
+import { EvidenceThanks } from './EvidenceThanks.tsx'
 import { openReceipts } from './receipts.ts'
 import { ShareButtons } from './ShareButtons.tsx'
+import { announceCampaignsChanged, onDonationRequest } from './signals.ts'
 import './campaign-donations.css'
 
 /** Campaña que venía marcada en el enlace compartido (`?campana=...`). */
@@ -19,11 +21,20 @@ function CampaignCard({ campaign, status, highlighted, onDonated, onOpenLedger }
   onOpenLedger: () => void
 }) {
   const [donating, setDonating] = useState(() => openReceipts.has(campaign.id))
+  const [evidenceOf, setEvidenceOf] = useState<PublicMilestone | null>(null)
+  const cardRef = useRef<HTMLElement>(null)
   const complete = campaign.recaudado >= campaign.meta
+
+  // El carrusel de la portada pide donar a esta campaña: se abre su formulario y se trae a la vista.
+  useEffect(() => onDonationRequest(campaign.id, () => {
+    if (!complete) setDonating(true)
+    cardRef.current?.scrollIntoView({ block: 'center' })
+  }), [campaign.id, complete])
   const progress = campaign.meta > 0 ? Math.min(100, Math.floor((campaign.recaudado / campaign.meta) * 100)) : 0
 
   return (
     <article
+      ref={cardRef}
       className={`donation-card ${highlighted ? 'is-highlighted' : ''}`}
       id={`campana-${campaign.id}`}
       aria-labelledby={`campana-titulo-${campaign.id}`}
@@ -61,6 +72,11 @@ function CampaignCard({ campaign, status, highlighted, onDonated, onOpenLedger }
                 <span className={`donation-state donation-state-${milestone.estado}`}>
                   {STATE_NAMES[milestone.estado] ?? milestone.estado}
                 </span>
+                {milestone.evidencias.length > 0 && (
+                  <button className="donation-evidence-button" type="button" onClick={() => setEvidenceOf(milestone)}>
+                    Ver evidencia
+                  </button>
+                )}
                 {milestone.liberacion?.enlaceLiberacion && (
                   <a href={milestone.liberacion.enlaceLiberacion} target="_blank" rel="noopener noreferrer">
                     Ver en Stellar <span aria-hidden="true">↗</span>
@@ -100,6 +116,10 @@ function CampaignCard({ campaign, status, highlighted, onDonated, onOpenLedger }
           </div>
         )}
       </div>
+
+      {evidenceOf && (
+        <EvidenceThanks campaign={campaign} milestone={evidenceOf} onClose={() => setEvidenceOf(null)} />
+      )}
     </article>
   )
 }
@@ -164,7 +184,10 @@ export function CampaignDonations({ onOpenLedger }: { onOpenLedger: () => void }
             campaign={campaign}
             status={status}
             highlighted={campaign.id === sharedCampaign}
-            onDonated={() => setRefreshKey((key) => key + 1)}
+            onDonated={() => {
+              setRefreshKey((key) => key + 1)
+              announceCampaignsChanged()
+            }}
             onOpenLedger={onOpenLedger}
           />
         ))
