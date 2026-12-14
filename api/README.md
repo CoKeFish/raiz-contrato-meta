@@ -37,6 +37,25 @@ adjunta; sin llave corre igual y solo deja de enviarlos.
 `CORREO_REMITENTE` es quién firma el correo y su dominio debe estar verificado en Resend. El
 remitente por defecto es el de pruebas de Resend, que solo entrega a la cuenta dueña de la llave.
 
+### Datos de prueba
+
+En modo simulado el servicio no arranca en blanco: la primera vez siembra tres campañas, cada una en
+un momento distinto del recorrido.
+
+| Campaña | Cómo queda |
+|---|---|
+| Regreso a clases: útiles para tres niños | Primera meta liberada, con su factura; la segunda recaudando |
+| Huerta escolar para el colegio | Primera meta financiada y con evidencia: espera al verificador |
+| Biblioteca viajera para las veredas | Apenas empieza: un solo aporte |
+
+- Al arrancar, la consola muestra el código de un aporte cuya meta ya se liberó. Con él, en el libro
+  público, se ve la evidencia y el agradecimiento.
+- Se siembra una sola vez por carpeta de datos (lo recuerda `semilla.txt`) y no borra lo que ya haya.
+  Para empezar de cero, borra `datos/simulado` y arranca de nuevo.
+- En testnet nunca se siembra: cada campaña sería un contrato real y gastaría USDC de prueba.
+  `SEMILLA=no` lo apaga también en modo simulado.
+- Las facturas de ejemplo están en `semilla/` y dicen en la propia imagen que son datos de prueba.
+
 ## Qué es real y qué es simulado
 
 | Parte | En modo testnet | En modo simulado |

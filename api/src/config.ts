@@ -22,6 +22,8 @@ export interface Config {
   resendLlave: string;
   /** Quién firma los recibos. Su dominio debe estar verificado en Resend. */
   correoRemitente: string;
+  /** Sembrar campañas de prueba al arrancar con el escrow simulado. Se apaga con SEMILLA=no. */
+  semilla: boolean;
 }
 
 // Una variable vacía cuenta como no puesta, igual que en `.env.example`.
@@ -48,5 +50,6 @@ export function leerConfig(env: NodeJS.ProcessEnv = process.env): Config {
     resendLlave: env.RESEND_API_KEY || "",
     // Remitente de pruebas de Resend: solo entrega a la cuenta dueña de la llave.
     correoRemitente: env.CORREO_REMITENTE || "Semillero de metas <onboarding@resend.dev>",
+    semilla: env.SEMILLA !== "no",
   };
 }
