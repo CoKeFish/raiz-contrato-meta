@@ -27,11 +27,30 @@ Todo corre en testnet, sin dinero real y sin datos de niños ni de pacientes.
 | `frontend/` | Interfaz web (React y Tailwind). |
 | `contracts/meta/` | Contrato Soroban propio del primer prototipo: una sola meta que libera todo al cumplirse. |
 
+## Dónde está publicado
+
+| Parte | Dirección | Dónde corre |
+|---|---|---|
+| Página | <https://semillero-de-metas.vercel.app> | Vercel, como sitio estático |
+| Servicio | <https://raiz-api.suchima.com> | VPS, en Docker detrás de Traefik |
+
+El servicio publicado corre en **testnet** y a escala 1:100 (`ESCALA_TESTNET=0.01`): cada aporte hace
+una transacción real en Stellar testnet, pero mueve una centésima del monto, así que se puede probar
+muchas veces con poco USDC de prueba. El recibo trae el enlace a la transacción.
+
+- **Servicio:** en el VPS, `deploy/vps/up.sh` trae el código, construye la imagen de `api/Dockerfile`
+  y lo reinicia. Los secretos salen de Doppler al arrancar y no se escriben en disco; el libro, las
+  evidencias y las cuentas de prueba viven en un volumen.
+- **Página:** `deploy/vercel/desplegar.sh` la compila apuntando al servicio público y la publica.
+- El acceso de la fundación y del verificador sigue abierto, como en la demo: no es un despliegue
+  para dinero real.
+
 ## Contratos en Stellar testnet
 
 | Qué | Identificador | Estado |
 |---|---|---|
 | Escrow de la campaña «Regreso a clases: útiles para tres niños» | [`CCZYJFONXW6VAS6HTWJIJPJXLFFK3JRKCZRGHUXVOOKAVOCULE37LFID`](https://stellar.expert/explorer/testnet/contract/CCZYJFONXW6VAS6HTWJIJPJXLFFK3JRKCZRGHUXVOOKAVOCULE37LFID) | Desplegado. Primer hito liberado; los otros dos esperan aportes. |
+| Escrow de la campaña «Huerta escolar para el colegio», a escala 1:100 | [`CAIZMTW6JDLPOII3FZSLEHK6H66YB7PJVFYR4U4RXB2NTMHPQISAU7HM`](https://stellar.expert/explorer/testnet/contract/CAIZMTW6JDLPOII3FZSLEHK6H66YB7PJVFYR4U4RXB2NTMHPQISAU7HM) | Desplegado. Recibe los aportes que se hacen desde la página publicada. |
 | Contrato propio `contracts/meta/` | wasm `7b73a2effd5c926f5aab6ea0f1fcd9703ce11f27b2ac03426bcb7b24ea287949` | Código subido a testnet; sin ninguna instancia desplegada. |
 
 ### Escrow de la campaña
