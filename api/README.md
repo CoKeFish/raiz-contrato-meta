@@ -31,8 +31,9 @@ muestra su dirección y su saldo; se recarga en <https://faucet.circle.com> elig
 Como ese USDC es escaso, `npm run reciclar` lo devuelve de la fundación de prueba a la cuenta puente
 entre un ensayo y otro.
 
-El **recibo por correo** es opcional. Con una llave de Resend en `RESEND_API_KEY` el servicio envía
-el recibo al correo que dé el donante; sin llave corre igual y solo deja de enviarlo.
+Los **correos al donante** son opcionales. Con una llave de Resend en `RESEND_API_KEY` el servicio
+envía el recibo al correo que dé el donante y, cuando se libera su meta, las gracias con la evidencia
+adjunta; sin llave corre igual y solo deja de enviarlos.
 `CORREO_REMITENTE` es quién firma el correo y su dominio debe estar verificado en Resend. El
 remitente por defecto es el de pruebas de Resend, que solo entrega a la cuenta dueña de la llave.
 
@@ -79,7 +80,7 @@ Los montos van en USDC con máximo dos decimales. Los hitos se numeran desde 0.
 | `GET /aportes/:compromiso` | Público | Lo mismo, con el identificador público del aporte |
 | `POST /campanas/:id/hitos/:n/evidencias` | Fundación | Sube un archivo de evidencia del hito |
 | `GET /evidencias/:sha256` | Público | Devuelve el archivo de evidencia |
-| `POST /campanas/:id/hitos/:n/aprobacion` | Verificador | Aprueba el hito y libera su monto |
+| `POST /campanas/:id/hitos/:n/aprobacion` | Verificador | Aprueba el hito, libera su monto y avisa por correo a quienes aportaron a él |
 
 Las rutas de la fundación y del verificador piden el encabezado `x-rol: fundacion` o
 `x-rol: verificador`. Si se configuran `CLAVE_FUNDACION` y `CLAVE_VERIFICADOR`, piden en su lugar
@@ -179,8 +180,21 @@ transacción. La respuesta dice qué pasó con el envío:
 - El campo es opcional: sin `correo` el aporte entra igual y el código solo sale en la respuesta.
 - Un correo mal escrito responde `400` antes de cobrar: no queda aporte ni depósito.
 - Si el correo falla, el aporte **no** se revierte: ya quedó en el escrow y el código va en la respuesta.
-- La dirección se usa para ese envío y no se guarda: no va al libro, ni al disco, ni a la cadena.
-  Sí pasa por Resend, que es quien entrega el correo.
+- La dirección no va al libro ni a la cadena, y ninguna ruta la devuelve. Sí pasa por Resend, que es
+  quien entrega el correo, y se guarda aparte solo hasta dar las gracias (siguiente sección).
+
+### Gracias con la evidencia
+
+Quien dejó su correo al aportar recibe un segundo mensaje cuando el verificador aprueba la meta a
+la que fue su plata: "Gracias. Hiciste esto posible.", con la meta, lo liberado, su aporte, el
+enlace a la liberación en Stellar y los archivos de evidencia adjuntos (hasta 8 MB en total).
+
+- Para poder avisarle, la dirección se guarda en `avisos.json`, dentro de la carpeta de datos y
+  fuera del libro (`base.json`). Sin llave de Resend no se guarda nada.
+- Se borra al liberarse la última meta de ese aporte, antes de enviar: si el correo falla, la
+  dirección igual desaparece. El aviso se intenta una sola vez.
+- Un correo que falla no revierte la liberación. La respuesta de la aprobación lo cuenta en
+  `avisos`: `{ "enviados": 1, "fallidos": 0 }`.
 
 ### Compartir en redes
 
@@ -242,7 +256,8 @@ const c = await (await fetch(`${API}/campanas/${id}/compartir?momento=aporte`)).
 
 ### Libro público con privacidad
 
-El servicio no guarda quién aportó ni el código del recibo. En el libro solo queda el `compromiso`,
+El servicio no guarda el nombre de quien aportó ni el código del recibo; su correo, si lo dio, solo
+hasta avisarle que su meta se cumplió. En el libro solo queda el `compromiso`,
 que es el SHA-256 del código en mayúsculas. Con eso:
 
 - cualquiera ve cada aporte: identificador anónimo, monto, fecha, hito y transacción;

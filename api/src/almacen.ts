@@ -6,10 +6,24 @@ import type { Base } from "./dominio.ts";
 
 const VACIA: Base = { campanas: [], aportes: [], evidencias: [], liberaciones: [] };
 
+/**
+ * Correo de un donante que espera el aviso de su meta. Vive aparte del libro público, ninguna
+ * ruta lo devuelve y se borra al avisarle. `hitos` son las metas de su aporte que faltan por avisar.
+ */
+export interface AvisoPendiente {
+  compromiso: string;
+  campana: string;
+  correo: string;
+  montoCop: number;
+  hitos: number[];
+}
+
 export class Almacen {
   readonly dir: string;
   readonly base: Base;
+  readonly avisos: AvisoPendiente[];
   private readonly archivo: string;
+  private readonly archivoAvisos: string;
 
   constructor(dir: string) {
     this.dir = dir;
@@ -18,6 +32,10 @@ export class Almacen {
     this.base = existsSync(this.archivo)
       ? { ...VACIA, ...(JSON.parse(readFileSync(this.archivo, "utf8")) as Partial<Base>) }
       : structuredClone(VACIA);
+    this.archivoAvisos = join(dir, "avisos.json");
+    this.avisos = existsSync(this.archivoAvisos)
+      ? (JSON.parse(readFileSync(this.archivoAvisos, "utf8")) as AvisoPendiente[])
+      : [];
   }
 
   /** Escribe a un archivo temporal y lo renombra, para no dejar el libro a medias si se corta. */
@@ -25,6 +43,15 @@ export class Almacen {
     const temporal = `${this.archivo}.tmp`;
     writeFileSync(temporal, JSON.stringify(this.base, null, 2));
     renameSync(temporal, this.archivo);
+  }
+
+  /** Deja en disco solo los avisos que aún faltan: un correo ya avisado desaparece del archivo. */
+  guardarAvisos(): void {
+    const faltan = this.avisos.filter((a) => a.hitos.length > 0);
+    this.avisos.splice(0, this.avisos.length, ...faltan);
+    const temporal = `${this.archivoAvisos}.tmp`;
+    writeFileSync(temporal, JSON.stringify(this.avisos, null, 2));
+    renameSync(temporal, this.archivoAvisos);
   }
 
   /** Los archivos de evidencia se guardan por su hash: el nombre ya dice si el contenido cambió. */

@@ -72,7 +72,7 @@ function Receipt({ campaign, receipt, emailRequested, onOpenLedger, onClose }: {
       {emailRequested && (
         <p className={`donate-email-result ${receipt.correo.enviado ? 'is-sent' : 'is-failed'}`}>
           {receipt.correo.enviado
-            ? 'Te enviamos el recibo al correo.'
+            ? 'Te enviamos el recibo al correo. Cuando se cumpla tu meta te llegará la evidencia.'
             : `El recibo no salió por correo: ${receipt.correo.motivo ?? 'el servicio de correo no respondió'}. Guarda el código de arriba.`}
         </p>
       )}
@@ -217,7 +217,7 @@ export function DonateForm({ campaign, status, onCancel, onDonated, onOpenLedger
       </fieldset>
 
       <label className="donate-field donate-email">
-        <span>Correo para el recibo <small>opcional</small></span>
+        <span>Correo <small>opcional</small></span>
         <input
           type="email"
           value={email}
@@ -227,7 +227,7 @@ export function DonateForm({ campaign, status, onCancel, onDonated, onOpenLedger
           maxLength={254}
           disabled={submitting}
         />
-        <small>Solo se usa para enviarte el recibo. No se guarda.</small>
+        <small>Te llega el recibo y, cuando tu meta se cumpla, la evidencia. Después borramos tu correo.</small>
       </label>
 
       {error && <p className="donate-error" role="alert">{error}</p>}

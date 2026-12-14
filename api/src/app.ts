@@ -8,7 +8,7 @@ import { MOMENTOS, armarCompartir, validarUrl } from "./compartir.ts";
 import type { Momento } from "./compartir.ts";
 import type { Config } from "./config.ts";
 import { CorreoSimulado, validarCorreo } from "./correo.ts";
-import type { Correo } from "./correo.ts";
+import type { Adjunto, Correo } from "./correo.ts";
 import {
   Rechazo, aUsd, compromisoDe, estadoDeHitos, nuevoRecibo, repartir, resumen, sumar, validarCampana,
 } from "./dominio.ts";
@@ -210,8 +210,40 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
     return c.json({ modo: escrow.modo, enCadena: lectura, libro: { retenido: r.retenido, liberado: r.liberado }, coincide });
   });
 
+  /** Lo más que viaja adjunto en un correo de gracias; la evidencia que no quepa queda nombrada. */
+  const PESO_ADJUNTOS = 8 * 1024 * 1024;
+
+  // Al liberarse una meta, quienes dejaron su correo reciben las gracias con la evidencia adjunta.
+  // La dirección sale del archivo antes de enviar: pase lo que pase con el correo, no queda guardada.
+  async function agradecer(campana: Campana, n: number): Promise<{ enviados: number; fallidos: number }> {
+    const esperan = almacen.avisos.filter((a) => a.campana === campana.id && a.hitos.includes(n));
+    if (esperan.length === 0) return { enviados: 0, fallidos: 0 };
+    const hito = estadoDeHitos(campana, base)[n];
+    const adjuntos: Adjunto[] = [];
+    let peso = 0;
+    for (const e of hito.evidencias) {
+      const contenido = almacen.leerEvidencia(e.sha256);
+      if (!contenido || peso + contenido.length > PESO_ADJUNTOS) continue;
+      peso += contenido.length;
+      adjuntos.push({ nombre: e.nombre, tipo: e.tipo, contenido });
+    }
+    for (const a of esperan) a.hitos = a.hitos.filter((x) => x !== n);
+    almacen.guardarAvisos();
+    const envios = await Promise.all(esperan.map((a) => correo.enviarGracias(a.correo, {
+      compromiso: a.compromiso, campana: campana.titulo, hito: n, titulo: hito.titulo,
+      liberado: hito.liberacion?.monto ?? hito.monto, montoCop: a.montoCop,
+      evidencias: hito.evidencias.map((e) => ({ nombre: e.nombre, nota: e.nota })),
+      enlaceLiberacion: enlaceTx(hito.liberacion?.txLiberacion ?? null),
+      enlaceCampana: `${config.urlWeb}/?campana=${campana.id}#campanas`,
+      correoBorrado: a.hitos.length === 0,
+    }, adjuntos)));
+    const enviados = envios.filter((e) => e.enviado).length;
+    return { enviados, fallidos: envios.length - enviados };
+  }
+
   // Aporte de un donante. La rampa simulada cobra en pesos y la cuenta puente lo deposita en el escrow.
-  // Si da un correo, el recibo le llega ahí: la dirección se usa para ese envío y no se guarda.
+  // Si da un correo, el recibo le llega ahí y la dirección se guarda, fuera del libro público,
+  // solo hasta avisarle que su meta se cumplió.
   app.post("/campanas/:id/aportes", async (c) => {
     const e = await cuerpo(c);
     const sinCorreo = e.correo === undefined || e.correo === null || e.correo === "";
@@ -234,6 +266,14 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
       };
       base.aportes.push(aporte);
       almacen.guardar();
+      // Sin llave de correo nunca habría aviso que mandar: entonces la dirección ni se guarda.
+      if (para && correo.modo === "resend") {
+        almacen.avisos.push({
+          compromiso: aporte.compromiso, campana: campana.id, correo: para,
+          montoCop: aporte.montoCop, hitos: reparto.map((t) => t.hito),
+        });
+        almacen.guardarAvisos();
+      }
       return { campana, cobro, recibo, aporte };
     });
     // El correo sale fuera de la fila del escrow y nunca tumba un aporte que ya quedó registrado.
@@ -314,9 +354,9 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
   });
 
   // El verificador aprueba la evidencia y el escrow entrega a la fundación el monto de ese hito.
-  app.post("/campanas/:id/hitos/:n/aprobacion", (c) => {
+  app.post("/campanas/:id/hitos/:n/aprobacion", async (c) => {
     exigir(c, "verificador");
-    return enTurno(async () => {
+    const { campana, n } = await enTurno(async () => {
       const campana = buscar(c.req.param("id"));
       const hito = hitoDe(campana, c.req.param("n"));
       if (hito.estado === "liberado") throw new Rechazo(409, "Ese hito ya se liberó");
@@ -329,8 +369,11 @@ export function crearApp({ config, almacen, escrow, correo = new CorreoSimulado(
         fecha: new Date().toISOString(), txAprobacion: r.txAprobacion, txLiberacion: r.txLiberacion,
       });
       almacen.guardar();
-      return c.json(detalle(campana));
+      return { campana, n: hito.n };
     });
+    // Las gracias salen fuera de la fila del escrow y nunca tumban una liberación que ya quedó hecha.
+    const avisos = await agradecer(campana, n);
+    return c.json({ ...detalle(campana), avisos });
   });
 
   return app;
