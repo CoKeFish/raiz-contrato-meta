@@ -45,7 +45,7 @@
 	padding: 32px;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
-	align-items: start;
+	align-items: center;
 	gap: 36px;
 	border: 1px solid rgba(23, 47, 44, 0.08);
 	border-radius: 16px;
@@ -239,17 +239,40 @@
 }
 
 .donation-call {
-	padding: 24px;
+	padding: 22px;
 	display: grid;
-	justify-items: start;
-	gap: 20px;
-	border-radius: 12px;
-	background: #f0f3ed;
+	justify-items: stretch;
+	gap: 18px;
+	border: 1px solid #e5e5dc;
+	border-radius: 8px;
+	background: #f7f5ef;
+	box-shadow: 0 8px 20px rgba(23, 47, 44, 0.045);
 }
 
 .donation-call .donate-button {
+	width: 100%;
+	min-height: 54px;
+	padding-inline: 22px;
+	justify-content: space-between;
 	border: 0;
 	cursor: pointer;
+}
+
+.donation-call > .donation-state {
+	justify-self: start;
+}
+
+.donation-call .share-row {
+	width: 100%;
+	padding-top: 16px;
+	display: grid;
+	justify-items: start;
+	gap: 10px;
+	border-top: 1px solid rgba(23, 47, 44, 0.12);
+}
+
+.donation-call .share-label {
+	font-size: 11px;
 }
 
 @media (max-width: 900px) {
