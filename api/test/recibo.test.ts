@@ -1,4 +1,4 @@
-// El aporte con correo: el recibo sale por correo y la dirección no queda guardada en ningún lado.
+// El aporte con correo: el recibo sale por correo y la dirección nunca entra al libro público.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,6 +22,9 @@ const espia: Correo = {
     enviados.push({ para, datos });
     return respuesta;
   },
+  async enviarGracias() {
+    return { enviado: true };
+  },
 };
 
 const almacen = new Almacen(dir);
@@ -41,7 +44,7 @@ test("prepara una campaña de dos hitos", async () => {
   assert.equal((await (await app.request("/estado")).json()).correo, "resend");
 });
 
-test("con correo, el recibo sale con el código y a qué hito va, y la dirección no se guarda", async () => {
+test("con correo, el recibo sale con el código y a qué hito va, y la dirección no entra al libro", async () => {
   const r = await app.request(`/campanas/${id}/aportes`, json({ montoCop: 20_000, medio: "pse", correo: ` ${DIRECCION} ` }));
   assert.equal(r.status, 201);
   const cuerpo = await r.json();
