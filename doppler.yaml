@@ -1,0 +1,7 @@
+setup:
+  - project: stellar-contratos
+    config: dev_raiz_contrato_meta
+    path: .
+  - project: raiz-contrato-meta
+    config: dev
+    path: api
