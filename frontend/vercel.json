@@ -6,9 +6,16 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/:ruta(campanas|aportes|evidencias|estado)/:resto*",
-      "destination": "https://raiz-jsuxczmtha-ue.a.run.app/:ruta/:resto*"
+      "source": "/:ruta(campanas|estado)",
+      "destination": "https://raiz-jsuxczmtha-ue.a.run.app/:ruta"
     },
-    { "source": "/video", "destination": "/semillero-de-metas.mp4" }
+    {
+      "source": "/:ruta(campanas|aportes|evidencias)/:resto+",
+      "destination": "https://raiz-jsuxczmtha-ue.a.run.app/:ruta/:resto+"
+    },
+    {
+      "source": "/video",
+      "destination": "/semillero-de-metas.mp4"
+    }
   ]
 }
