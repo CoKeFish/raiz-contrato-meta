@@ -1,0 +1,14 @@
+# El servicio como corre en Google Cloud Run: se apaga solo cuando nadie entra.
+# Sus valores salen de Doppler al arrancar y lo que guarda queda en /datos, una carpeta que dura.
+FROM node:22-alpine
+
+COPY --from=dopplerhq/cli:3 /bin/doppler /usr/local/bin/doppler
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY src ./src
+COPY semilla ./semilla
+
+ENV DATOS=/datos PUERTO=8080 NODE_ENV=production
+CMD ["doppler", "run", "--", "node", "src/servidor.ts"]

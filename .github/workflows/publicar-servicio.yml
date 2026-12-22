@@ -1,0 +1,49 @@
+# Publica el servicio en Cloud Run cada vez que cambia en main.
+# No hay ninguna clave guardada: Google confía en este repositorio y rama, solo para este servicio.
+name: Publicar servicio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - api/**
+      - .github/workflows/publicar-servicio.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publicar-servicio
+
+env:
+  IMAGEN: us-east1-docker.pkg.dev/proyectos-hackathon/imagenes/raiz:${{ github.sha }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Pruebas
+        working-directory: api
+        run: npm ci --no-audit --no-fund && npm test
+
+      - name: Entrar a Google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: proyectos-hackathon
+          workload_identity_provider: ${{ vars.GOOGLE_PROVIDER }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Armar y subir la imagen
+        run: |
+          gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
+          docker build -f api/Dockerfile.cloudrun -t "$IMAGEN" api
+          docker push "$IMAGEN"
+
+      - name: Publicar
+        run: gcloud run services update raiz --image "$IMAGEN" --region us-east1 --quiet
