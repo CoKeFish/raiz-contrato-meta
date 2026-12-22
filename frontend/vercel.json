@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci --no-audit --no-fund",
+  "buildCommand": "npx tsc -b && VITE_API_URL= npx vite build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/:ruta(campanas|aportes|evidencias|estado)/:resto*",
+      "destination": "https://raiz-jsuxczmtha-ue.a.run.app/:ruta/:resto*"
+    },
+    { "source": "/video", "destination": "/semillero-de-metas.mp4" }
+  ]
+}

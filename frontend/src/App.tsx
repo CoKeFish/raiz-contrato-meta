@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { LoginScreen } from './auth/LoginScreen.tsx'
 import { acortarDireccion, useSesionStellar } from './auth/sesion.ts'
 import { ActiveCampaigns } from './donations/ActiveCampaigns.tsx'
+import { API_URL } from './donations/api.ts'
 import { CampaignDonations } from './donations/CampaignDonations.tsx'
 import { ReceiptStatus } from './donations/ReceiptStatus.tsx'
 
@@ -98,7 +99,7 @@ function CampaignCreateForm({
     setError(null)
 
     try {
-      const response = await fetch('http://localhost:4010/campanas', {
+      const response = await fetch(`${API_URL}/campanas`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-rol': 'fundacion' },
         body: JSON.stringify({
@@ -258,7 +259,7 @@ function EvidenceUploadForm({
 
     try {
       const response = await fetch(
-        `http://localhost:4010/campanas/${campaignId}/hitos/${milestone.n}/evidencias`,
+        `${API_URL}/campanas/${campaignId}/hitos/${milestone.n}/evidencias`,
         { method: 'POST', headers: { 'x-rol': 'fundacion' }, body },
       )
       const result = await response.json() as { error?: string }
@@ -323,7 +324,7 @@ function Dashboard({ onExit }: { onExit: () => void }) {
       setError(null)
 
       try {
-        const response = await fetch('http://localhost:4010/campanas', {
+        const response = await fetch(`${API_URL}/campanas`, {
           signal: controller.signal,
         })
         if (!response.ok) throw new Error('No se pudieron cargar las campañas.')
@@ -356,7 +357,7 @@ function Dashboard({ onExit }: { onExit: () => void }) {
 
     try {
       const response = await fetch(
-        `http://localhost:4010/campanas/${campaignId}/hitos/${milestone.n}/aprobacion`,
+        `${API_URL}/campanas/${campaignId}/hitos/${milestone.n}/aprobacion`,
         { method: 'POST', headers: { 'x-rol': 'verificador' } },
       )
       const result = await response.json() as { error?: string }
@@ -613,13 +614,13 @@ function PublicLedgerScreen({ onBack }: { onBack: () => void }) {
       setLedgerError(null)
 
       try {
-        const response = await fetch('http://localhost:4010/campanas', {
+        const response = await fetch(`${API_URL}/campanas`, {
           signal: controller.signal,
         })
         if (!response.ok) throw new Error('No se pudo cargar el libro público.')
         const summaries = (await response.json()) as Array<Pick<CampaignSummary, 'id'>>
         const details = await Promise.all(summaries.map(async ({ id }) => {
-          const detailResponse = await fetch(`http://localhost:4010/campanas/${id}`, {
+          const detailResponse = await fetch(`${API_URL}/campanas/${id}`, {
             signal: controller.signal,
           })
           if (!detailResponse.ok) throw new Error('No se pudieron cargar las entradas del libro.')
@@ -646,7 +647,7 @@ function PublicLedgerScreen({ onBack }: { onBack: () => void }) {
     setVerification(null)
 
     try {
-      const response = await fetch('http://localhost:4010/aportes/verificar', {
+      const response = await fetch(`${API_URL}/aportes/verificar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ codigo: receiptCode.trim() }),
